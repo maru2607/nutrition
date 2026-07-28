@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>栄養手帖 - Nutrition Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEFE4;
+    --paper-2:#E4E6D8;
+    --card:#FBFAF4;
+    --ink:#1B211F;
+    --ink-soft:#454D48;
+    --indigo:#20304A;
+    --indigo-2:#324769;
+    --akane:#8E332B;
+    --gold:#8C6A20;
+    --green:#3F5C37;
+    --line:#C9C6B2;
+    --shadow: 0 2px 10px rgba(35,42,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 8%, rgba(184,146,60,0.08), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(43,58,85,0.06), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size:17px;
+    line-height:1.65;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  header.app-head{
+    padding:28px 20px 18px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+    position:relative;
+  }
+  header.app-head .eyebrow{
+    font-size:13px;
+    letter-spacing:0.3em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  header.app-head h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:34px;
+    margin:8px 0 6px;
+    color:var(--indigo);
+    letter-spacing:0.06em;
+  }
+  header.app-head p.sub{
+    margin:0;
+    font-size:15px;
+    color:var(--ink-soft);
+  }
+  .data-io{
+    display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;
+  }
+  .data-io button{
+    font-size:14px; padding:10px 16px; border-radius:8px;
+    border:1.5px solid var(--indigo-2); background:var(--card); color:var(--indigo);
+    cursor:pointer; font-weight:700;
+  }
+  .data-io button:hover{ background:var(--indigo-2); color:#fff; }
+  .io-note{ font-size:13px; color:var(--ink-soft); max-width:600px; margin:12px auto 0; line-height:1.7; }
+  .save-toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--indigo); color:#fff; padding:12px 20px; border-radius:20px; font-size:15px;
+    opacity:0; transition:all .3s ease; pointer-events:none; z-index:99; box-shadow:var(--shadow);
+  }
+  .save-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  nav.tabs{
+    display:flex;
+    overflow-x:auto;
+    gap:3px;
+    padding:14px 12px 0;
+    max-width:960px;
+    margin:0 auto;
+  }
+  nav.tabs button{
+    flex:1 0 auto;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:15px;
+    font-weight:700;
+    padding:13px 16px;
+    background:var(--paper-2);
+    color:var(--ink-soft);
+    border:1.5px solid var(--line);
+    border-bottom:none;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    white-space:nowrap;
+    position:relative;
+    top:1px;
+  }
+  nav.tabs button.active{
+    background:var(--card);
+    color:var(--indigo);
+    border-color:var(--line);
+    box-shadow:0 -2px 6px rgba(0,0,0,0.03);
+  }
+
+  main{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 12px;
+  }
+  .panel{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:0 10px 10px 10px;
+    padding:24px;
+    box-shadow:var(--shadow);
+    animation:fade .25s ease;
+  }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  .panel[hidden]{ display:none; }
+
+  h2.sec-title{
+    font-family:'Shippori Mincho', serif;
+    font-size:23px;
+    color:var(--indigo);
+    margin:0 0 6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  h2.sec-title .tag{
+    font-size:12px; font-family:'Zen Kaku Gothic New',sans-serif; font-weight:700;
+    color:var(--gold); border:1.5px solid var(--gold); border-radius:20px; padding:3px 9px;
+    letter-spacing:0.06em;
+  }
+  p.sec-desc{ margin:2px 0 20px; font-size:15px; color:var(--ink-soft); line-height:1.7; }
+
+  .grid{ display:grid; gap:16px; }
+  .grid.cols-2{ grid-template-columns:1fr 1fr; }
+  .grid.cols-3{ grid-template-columns:1fr 1fr 1fr; }
+  @media (max-width:640px){ .grid.cols-2, .grid.cols-3{ grid-template-columns:1fr; } }
+
+  label{ font-size:14.5px; color:var(--ink-soft); font-weight:700; display:block; margin-bottom:6px; }
+  input[type=number], input[type=text], input[type=date], input[type=search], select{
+    width:100%; padding:12px 12px; border:1.5px solid var(--line); border-radius:8px;
+    background:#fff; font-size:17px; color:var(--ink); font-family:inherit;
+  }
+  input:focus, select:focus{ outline:2.5px solid var(--indigo-2); outline-offset:1px; }
+  .field{ margin-bottom:2px; }
+  .btn{
+    background:var(--indigo); color:#fff; border:none; border-radius:8px;
+    padding:13px 20px; font-size:16px; font-weight:700; cursor:pointer;
+    font-family:inherit; letter-spacing:0.02em;
+  }
+  .btn:hover{ background:var(--indigo-2); }
+  .btn.secondary{ background:transparent; color:var(--indigo); border:1.5px solid var(--indigo-2); }
+  .btn.small{ padding:9px 14px; font-size:15px; }
+  .btn.ghost{ background:transparent; color:var(--akane); border:1.5px solid var(--akane); }
+
+  .divider{ height:1.5px; background:var(--line); margin:22px 0; }
+
+  .ring-wrap{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .ring-legend{ display:flex; flex-direction:column; gap:10px; font-size:16px; font-weight:600; }
+  .ring-legend .dot{ width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:6px; }
+
+  table.nutri{ width:100%; border-collapse:collapse; font-size:16px; margin-top:6px; }
+  table.nutri th{ text-align:left; color:var(--ink-soft); font-weight:700; padding:8px 8px; border-bottom:1.5px solid var(--line); font-size:14px; }
+  table.nutri td{ padding:9px 8px; border-bottom:1.5px solid var(--line); }
+  table.nutri tr:last-child td{ border-bottom:none; }
+  table.nutri.compact td, table.nutri.compact th{ padding:6px 6px; font-size:14px; }
+  table.nutri caption{ text-align:left; font-size:13.5px; color:var(--ink-soft); margin-bottom:6px; caption-side:top; }
+
+  .nutri-sub{ font-size:13.5px; color:var(--ink-soft); margin:12px 0 6px; font-weight:700; }
+
+  .bar-row{ margin-bottom:13px; }
+  .bar-row .bar-label{ display:flex; justify-content:space-between; font-size:14.5px; margin-bottom:4px; color:var(--ink-soft); font-weight:600; }
+  .bar-track{ height:11px; background:var(--paper-2); border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .bar-fill{ height:100%; border-radius:6px; background:var(--indigo-2); transition:width .4s ease; }
+  .bar-fill.low{ background:var(--akane); }
+  .bar-fill.ok{ background:var(--green); }
+  .bar-fill.over{ background:var(--gold); }
+  .bar-fill.limit-ok{ background:var(--green); }
+  .bar-fill.limit-over{ background:var(--akane); }
+
+  .card-list{ display:grid; gap:14px; }
+  .recipe-card{
+    border:1.5px solid var(--line); border-radius:10px; padding:16px 18px; background:#fff;
+  }
+  .recipe-card h3{ margin:0 0 6px; font-family:'Shippori Mincho', serif; font-size:19px; color:var(--indigo); }
+  .recipe-card .meta{ font-size:14px; color:var(--gold); font-weight:700; margin-bottom:9px; }
+  .recipe-card .ing{ font-size:15px; color:var(--ink-soft); margin-bottom:9px; line-height:1.7; }
+  .recipe-card ol{ margin:0 0 10px; padding-left:20px; font-size:15.5px; }
+  .recipe-card ol li{ margin-bottom:4px; }
+  .recipe-card details{ margin-top:9px; }
+  .recipe-card summary{ cursor:pointer; font-size:14.5px; color:var(--indigo-2); font-weight:700; }
+  .badge{ display:inline-block; font-size:13px; padding:3px 10px; border-radius:20px; font-weight:700; margin-left:6px; }
+  .badge.full{ background:#DCEBD7; color:var(--green); }
+  .badge.near{ background:#F5E7C6; color:var(--gold); }
+
+  .cat-header{ font-size:14.5px; font-weight:700; color:var(--indigo); margin:16px 0 8px; padding-bottom:5px; border-bottom:1.5px solid var(--line); }
+  .cat-header:first-child{ margin-top:0; }
+  .pantry-grid{ max-height:380px; overflow-y:auto; border:1.5px solid var(--line); border-radius:8px; padding:12px 14px; background:#fff; }
+  .pantry-items{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:8px; align-items:stretch; }
+  .pantry-item{ display:flex; align-items:flex-start; gap:8px; font-size:15px; min-height:44px; padding:8px 10px; border:1.5px solid var(--line); border-radius:7px; background:#fff; line-height:1.4; }
+  .pantry-item input{ margin-top:3px; flex-shrink:0; width:18px; height:18px; }
+  .pantry-item span{ display:block; }
+
+  .log-entry{ display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1.5px solid var(--line); font-size:16px; }
+  .log-entry:last-child{ border-bottom:none; }
+  .log-entry .del{ color:var(--akane); cursor:pointer; font-size:14.5px; border:none; background:none; font-weight:700; padding:4px 6px; }
+
+  .add-row{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+  .add-row .field{ flex:2; min-width:220px; }
+  .add-row .field.g{ flex:1; min-width:100px; }
+  .search-results{ border:1.5px solid var(--line); border-radius:8px; margin-top:5px; max-height:260px; overflow-y:auto; background:#fff; display:none; }
+  .search-results.show{ display:block; }
+  .search-results div{ padding:11px 12px; font-size:15.5px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .search-results div:last-child{ border-bottom:none; }
+  .search-results div:hover, .search-results div.sel{ background:var(--paper-2); }
+  .search-results .cat-tag{ font-size:13px; color:var(--ink-soft); font-weight:600; }
+
+  canvas{ width:100%; height:180px; display:block; }
+  .chart-box{ border:1.5px solid var(--line); border-radius:10px; padding:16px; background:#fff; }
+  .chart-box h4{ margin:0 0 10px; font-size:15.5px; color:var(--indigo); }
+
+  .empty{ text-align:center; padding:34px 10px; color:var(--ink-soft); font-size:15.5px; }
+  .note{ font-size:14.5px; color:var(--ink-soft); background:var(--paper-2); border-radius:8px; padding:11px 14px; margin-top:16px; line-height:1.75; border:1px solid var(--line); }
+  .deficit-item{ border-left:4px solid var(--akane); padding:10px 14px; margin-bottom:10px; background:#FBEEEC; border-radius:0 7px 7px 0; font-size:15px; line-height:1.7; }
+  .deficit-item b{ color:var(--akane); }
+  .meal-slot{ border:1.5px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; background:#fff; }
+  .meal-slot h4{ margin:0 0 8px; font-family:'Shippori Mincho', serif; color:var(--indigo); font-size:18px; }
+  .meal-slot .items{ font-size:15.5px; color:var(--ink); margin-bottom:8px; }
+  .meal-slot .items-list{ font-size:15.5px; color:var(--ink); margin:0 0 9px; padding-left:20px; line-height:1.7; }
+  .meal-slot .items-list li{ margin-bottom:3px; }
+  .meal-slot .stats{ font-size:14px; color:var(--ink-soft); margin-bottom:9px; line-height:1.6; }
+  .meal-slot ol{ margin:8px 0 0; padding-left:20px; font-size:15px; }
+  .meal-slot ol li{ margin-bottom:3px; }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="eyebrow">Nutrition Notebook</div>
+  <h1>栄養手帖</h1>
+  <p class="sub">身体データから今日に必要な栄養を割り出し、献立と記録をひとつに</p>
+  <div class="data-io">
+    <button id="exportBtn">データを保存(ファイルに書き出し)</button>
+    <button id="importBtn">データを復元(ファイルから読み込み)</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+  <div class="io-note">入力内容はこの端末のSafariに自動保存され、次に開いたときもそのまま残ります。機種変更などでデータを移したいときだけ「データを保存」でファイルに書き出し、新しい方で「データを復元」から読み込んでください。</div>
+</header>
+
+<div class="save-toast" id="saveToast">保存しました</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="profile" class="active">プロフィール</button>
+  <button data-tab="menu">今日の献立</button>
+  <button data-tab="pantry">在庫から作る</button>
+  <button data-tab="body">体組成の推移</button>
+  <button data-tab="log">食事記録</button>
+</nav>
+
+<main>
+
+  <!-- ===================== PROFILE ===================== -->
+  <section class="panel" id="tab-profile">
+    <h2 class="sec-title">プロフィール設定 <span class="tag">STEP 1</span></h2>
+    <p class="sec-desc">身長・体重・年齢・今日の運動量から、今日必要な栄養の目安量を計算します。（簡易推定値です。詳細は医師・管理栄養士にご相談ください）</p>
+
+    <div class="grid cols-3">
+      <div class="field"><label>性別</label>
+        <select id="pf-gender"><option value="male">男性</option><option value="female">女性</option></select>
+      </div>
+      <div class="field"><label>年齢</label><input type="number" id="pf-age" value="30" min="10" max="100"></div>
+      <div class="field"><label>身長 (cm)</label><input type="number" id="pf-height" value="165" min="100" max="230"></div>
+      <div class="field"><label>体重 (kg)</label><input type="number" id="pf-weight" value="60" min="30" max="200" step="0.1"></div>
+      <div class="field"><label>今日の運動量</label>
+        <select id="pf-activity">
+          <option value="none">ほぼ運動しない（デスクワーク中心）</option>
+          <option value="light" selected>軽い運動（散歩・軽い家事程度）</option>
+          <option value="moderate">中程度（週2〜3回の運動・立ち仕事）</option>
+          <option value="heavy">活発（毎日運動・力仕事）</option>
+          <option value="veryheavy">非常に激しい（アスリート級）</option>
+        </select>
+      </div>
+      <div class="field"><label>目的</label>
+        <select id="pf-goal">
+          <option value="maintain">維持</option>
+          <option value="lose">減量</option>
+          <option value="gain">増量・筋肉づくり</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px;"><button class="btn" id="calcBtn">今日の必要栄養を計算する</button></div>
+
+    <div id="profileResult" style="margin-top:24px;"></div>
+
+    <div class="divider"></div>
+    <h2 class="sec-title">AI連携（任意・無料でも利用可）</h2>
+    <p class="sec-desc">AIのAPIキーを設定すると、「今日の献立」「食事記録」タブでAIにその場でアドバイスやレシピ案をもらえます。キーはこの端末にのみ保存され、AIの提供元（GoogleまたはAnthropic）への通信以外には送信されません。<br><b>Gemini（Google）は無料枠があり、クレジットカード登録なしで使えます。</b> <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>でGoogleアカウントでログインし「Create API key」を押すだけで、1分ほどで無料のキーが発行されます。Anthropic（Claude）は使った分だけ有料です。</p>
+    <div class="grid cols-2">
+      <div class="field"><label>Gemini APIキー（無料・推奨）</label><input type="text" id="pf-geminikey" placeholder="AIzaSy..." autocomplete="off"></div>
+      <div class="field"><label>Anthropic APIキー（任意・有料）</label><input type="text" id="pf-apikey" placeholder="sk-ant-..." autocomplete="off"></div>
+    </div>
+    <div style="margin-top:10px;"><button class="btn secondary small" id="apikeySaveBtn">キーを保存</button> <button class="btn ghost small" id="apikeyClearBtn">キーを削除</button></div>
+    <div class="note" id="apikeyStatus"></div>
+  </section>
+
+  <!-- ===================== MENU ===================== -->
+  <section class="panel" id="tab-menu" hidden>
+    <h2 class="sec-title">今日のおすすめ献立 <span class="tag">STEP 2</span></h2>
+    <p class="sec-desc">エネルギー・PFCだけでなく、ビタミン・ミネラル・食物繊維・食塩相当量もなるべく目標内におさまる組み合わせを自動選択して提案します。和食は白ごはん.com・キッコーマン・味の素パーク、中華・韓国・イタリアンなどは現地の定番レシピ（下厨房・美食天下、Maangchi、GialloZafferano等）の分量や作り方を参考に調整しています。</p>
+    <div id="menuResult"></div>
+
+    <div class="divider"></div>
+    <div id="menuAiSection" style="display:none;">
+      <h2 class="sec-title">AIにその場で提案してもらう</h2>
+      <p class="sec-desc">今日の目標や在庫食材をもとに、AIが自由にレシピや献立の提案を作ります（コード内の固定データではなく、その場でAIが生成した内容です）。</p>
+      <div class="field"><label>AIへの相談内容</label><input type="text" id="menuAiPrompt" placeholder="例：疲れている日でも作りやすい献立にして／辛い料理が食べたい"></div>
+      <div style="margin-top:8px;"><button class="btn secondary small" id="menuAiBtn">AIに献立を提案してもらう</button></div>
+      <div id="menuAiResult" class="note" style="display:none;"></div>
+    </div>
+    <div id="menuAiPrompt2" class="note" style="display:none;">「プロフィール」タブでAPIキー（Geminiは無料）を設定すると、AIにその場で献立を提案してもらえます。</div>
+  </section>
+
+  <!-- ===================== PANTRY ===================== -->
+  <section class="panel" id="tab-pantry" hidden>
+    <h2 class="sec-title">在庫食材から作れる料理</h2>
+    <p class="sec-desc">今手元にある食材にチェックを入れると、作れるレシピを表示します。</p>
+    <div class="pantry-grid" id="pantryGrid"></div>
+    <div style="margin-top:14px;"><button class="btn secondary small" id="pantryClear">選択をクリア</button></div>
+    <div class="divider"></div>
+    <div class="card-list" id="pantryResult"></div>
+  </section>
+
+  <!-- ===================== BODY ===================== -->
+  <section class="panel" id="tab-body" hidden>
+    <h2 class="sec-title">体重・体脂肪率の推移</h2>
+    <p class="sec-desc">日々の記録をグラフで振り返れます。</p>
+    <div class="grid cols-3">
+      <div class="field"><label>日付</label><input type="date" id="bd-date"></div>
+      <div class="field"><label>体重 (kg)</label><input type="number" step="0.1" id="bd-weight"></div>
+      <div class="field"><label>体脂肪率 (%・任意)</label><input type="number" step="0.1" id="bd-fat"></div>
+    </div>
+    <div style="margin-top:10px;"><button class="btn" id="bodyAddBtn">記録する</button></div>
+    <div class="divider"></div>
+    <div class="grid cols-2">
+      <div class="chart-box"><h4>体重の推移</h4><canvas id="weightChart"></canvas></div>
+      <div class="chart-box"><h4>体脂肪率の推移</h4><canvas id="fatChart"></canvas></div>
+    </div>
+    <div class="divider"></div>
+    <div id="bodyLogList"></div>
+  </section>
+
+  <!-- ===================== LOG ===================== -->
+  <section class="panel" id="tab-log" hidden>
+    <h2 class="sec-title">食事記録</h2>
+    <p class="sec-desc">食品名でも「カレーライス」「しじみの味噌汁」のような料理名でも検索できます。見つからない場合は近い食品を組み合わせて追加してください。記録は日付ごとに保存され、過去の日も見返せます。</p>
+
+    <div class="field" style="max-width:220px;margin-bottom:14px;">
+      <label>記録する日付</label>
+      <input type="date" id="log-date">
+    </div>
+
+    <div class="add-row">
+      <div class="field">
+        <label>食品・料理名で検索</label>
+        <input type="text" id="log-search" placeholder="例：カレーライス、納豆、しじみの味噌汁、クッキー" autocomplete="off">
+        <div class="search-results" id="log-searchResults"></div>
+      </div>
+      <div class="field g"><label id="log-gramsLabel">量 (g)</label><input type="number" id="log-grams" value="100" min="1"></div>
+      <div class="field" style="flex:0;"><label>&nbsp;</label><button class="btn small" id="log-add">追加</button></div>
+    </div>
+    <div class="note" id="log-selectedNote" style="display:none;"></div>
+    <div style="margin-top:8px;"><button class="btn ghost small" id="log-customToggle">見つからない場合は自分で栄養素を入力する</button></div>
+
+    <div id="log-customForm" style="display:none; margin-top:12px; border:1px solid var(--line); border-radius:9px; padding:14px; background:#fff;">
+      <p class="sec-desc" style="margin-top:0;">食品パッケージの栄養成分表示にある、表示義務のある5項目（熱量・たんぱく質・脂質・炭水化物・食塩相当量）を入力してください。食べた分量そのままの値を入れてください。</p>
+      <div class="grid cols-3">
+        <div class="field"><label>食品名</label><input type="text" id="cf-name" placeholder="例：〇〇のパン"></div>
+        <div class="field"><label>熱量 (kcal)</label><input type="number" id="cf-kcal" min="0"></div>
+        <div class="field"><label>たんぱく質 (g)</label><input type="number" id="cf-p" min="0" step="0.1"></div>
+        <div class="field"><label>脂質 (g)</label><input type="number" id="cf-f" min="0" step="0.1"></div>
+        <div class="field"><label>炭水化物 (g)</label><input type="number" id="cf-c" min="0" step="0.1"></div>
+        <div class="field"><label>食塩相当量 (g)</label><input type="number" id="cf-salt" min="0" step="0.1"></div>
+        <div class="field"><label>食物繊維 (g・任意)</label><input type="number" id="cf-fiber" min="0" step="0.1"></div>
+      </div>
+      <div style="margin-top:10px;"><button class="btn small" id="cf-add">この内容で記録に追加</button></div>
+    </div>
+
+    <div class="divider"></div>
+    <div id="logEntries" class="empty">まだ記録がありません</div>
+
+    <div class="divider"></div>
+    <div id="logSummary"></div>
+
+    <div class="divider"></div>
+    <div id="logAiSection" style="display:none;">
+      <h2 class="sec-title">AIにその場でアドバイスをもらう</h2>
+      <p class="sec-desc">今日ここまでの食事内容から、AIがその場でアドバイスや不足を補うレシピ案を作ります。</p>
+      <div style="margin-top:8px;"><button class="btn secondary small" id="logAiBtn">AIにアドバイスをもらう</button></div>
+      <div id="logAiResult" class="note" style="display:none;"></div>
+    </div>
+    <div id="logAiPrompt2" class="note" style="display:none;">「プロフィール」タブでAPIキー（Geminiは無料）を設定すると、AIにその場でアドバイスをもらえます。</div>
+  </section>
+
+
+</main>
+
+<script>
+/* =====================================================
+   食品データベース（100gあたりの概算値）
+   kcal, p(たんぱく質g), f(脂質g), c(炭水化物g), fiber(食物繊維g),
+   ca(カルシウムmg), fe(鉄mg), va(ビタミンAμg), b1(mg), b2(mg),
+   vc(ビタミンCmg), vd(ビタミンDμg), salt(食塩相当量g)
+   unit: 目安量の表記（表示用。計算には使わない）
+   ===================================================== */
+const FOODS = {
+  rice:{name:"ご飯（白米）",unit:"茶碗1杯 約150g",cat:"主食",kcal:156,p:2.5,f:0.3,c:37.1,fiber:0.3,ca:3,fe:0.1,va:0,b1:0.02,b2:0.01,vc:0,vd:0,salt:0},
+  brownrice:{name:"玄米ご飯",unit:"茶碗1杯 約150g",cat:"主食",kcal:152,p:2.8,f:1.0,c:35.6,fiber:1.4,ca:7,fe:0.6,va:0,b1:0.16,b2:0.02,vc:0,vd:0,salt:0},
+  bread:{name:"食パン",unit:"6枚切り1枚 約60g",cat:"主食",kcal:264,p:9.3,f:4.4,c:46.7,fiber:2.3,ca:29,fe:0.6,va:0,b1:0.07,b2:0.05,vc:0,vd:0,salt:1.3},
+  udon:{name:"うどん（ゆで）",unit:"1玉 約250g",cat:"主食",kcal:105,p:2.6,f:0.4,c:21.6,fiber:1.3,ca:6,fe:0.2,va:0,b1:0.02,b2:0.01,vc:0,vd:0,salt:0.3},
+  soba:{name:"そば（ゆで）",unit:"1玉 約180g",cat:"主食",kcal:132,p:4.8,f:1.0,c:26.0,fiber:2.9,ca:18,fe:0.8,va:0,b1:0.05,b2:0.02,vc:0,vd:0,salt:0},
+  pho:{name:"フォー（ゆで）",unit:"1人前 約200g",cat:"主食",kcal:109,p:1.7,f:0.2,c:24.6,fiber:0.6,ca:6,fe:0.2,va:0,b1:0.02,b2:0.01,vc:0,vd:0,salt:0},
+  pasta:{name:"パスタ（ゆで）",unit:"1人前 約200g",cat:"主食",kcal:165,p:5.8,f:0.9,c:32.2,fiber:1.5,ca:8,fe:0.7,va:0,b1:0.06,b2:0.03,vc:0,vd:0,salt:0},
+  bagel:{name:"ベーグル",unit:"1個 約90g",cat:"主食",kcal:270,p:9.6,f:2.0,c:54.6,fiber:2.5,ca:20,fe:0.9,va:0,b1:0.14,b2:0.08,vc:0,vd:0,salt:1.0},
+  hotcake:{name:"ホットケーキ（焼き上がり）",unit:"1枚 約80g",cat:"主食",kcal:261,p:7.7,f:5.4,c:45.3,fiber:1.1,ca:100,fe:0.5,va:20,b1:0.08,b2:0.13,vc:0,vd:0.3,salt:0.7},
+  oatmeal:{name:"オートミール",unit:"1食 約30g",cat:"主食",kcal:380,p:13.7,f:5.7,c:69.1,fiber:9.4,ca:47,fe:3.9,va:0,b1:0.20,b2:0.08,vc:0,vd:0,salt:0},
+  sweetpotato:{name:"さつまいも",unit:"中1本 約200g",cat:"主食",kcal:126,p:1.2,f:0.2,c:29.7,fiber:2.8,ca:36,fe:0.5,va:2,b1:0.11,b2:0.04,vc:29,vd:0,salt:0},
+  potato:{name:"じゃがいも",unit:"中1個 約120g",cat:"主食",kcal:76,p:1.8,f:0.1,c:17.6,fiber:8.9,ca:4,fe:0.4,va:0,b1:0.09,b2:0.03,vc:28,vd:0,salt:0},
+
+  chickenbreast:{name:"鶏むね肉（皮なし）",unit:"1枚 約220g",cat:"肉",kcal:116,p:23.3,f:1.9,c:0,fiber:0,ca:4,fe:0.3,va:9,b1:0.09,b2:0.10,vc:1,vd:0.1,salt:0.1},
+  sasami:{name:"鶏ささみ",unit:"1本 約45g",cat:"肉",kcal:105,p:23.9,f:0.8,c:0.1,fiber:0,ca:4,fe:0.2,va:9,b1:0.09,b2:0.11,vc:1,vd:0,salt:0.1},
+  chickenthigh:{name:"鶏もも肉（皮なし）",unit:"1枚 約250g",cat:"肉",kcal:127,p:19.0,f:5.0,c:0,fiber:0,ca:5,fe:0.6,va:18,b1:0.10,b2:0.16,vc:2,vd:0.2,salt:0.2},
+  wingtip:{name:"手羽先",unit:"1本 約60g",cat:"肉",kcal:211,p:17.4,f:14.3,c:0,fiber:0,ca:19,fe:0.6,va:70,b1:0.06,b2:0.14,vc:1,vd:0.2,salt:0.2},
+  drumette:{name:"手羽元",unit:"1本 約60g",cat:"肉",kcal:175,p:18.2,f:10.4,c:0,fiber:0,ca:10,fe:0.5,va:52,b1:0.07,b2:0.15,vc:1,vd:0.2,salt:0.2},
+  porkloin:{name:"豚ロース（赤身）",unit:"1枚 約120g",cat:"肉",kcal:150,p:21.1,f:5.6,c:0.2,fiber:0,ca:4,fe:0.6,va:5,b1:0.75,b2:0.25,vc:1,vd:0.2,salt:0.1},
+  porkbelly:{name:"豚バラ肉",unit:"薄切り2枚 約60g",cat:"肉",kcal:395,p:14.2,f:35.4,c:0.1,fiber:0,ca:3,fe:0.6,va:11,b1:0.51,b2:0.13,vc:1,vd:0.5,salt:0.1},
+  porkmince:{name:"豚ひき肉",unit:"",cat:"肉",kcal:221,p:17.7,f:17.2,c:0.1,fiber:0,ca:6,fe:0.9,va:9,b1:0.69,b2:0.22,vc:1,vd:0.3,salt:0.1},
+  beef:{name:"牛もも肉（赤身）",unit:"薄切り2枚 約100g",cat:"肉",kcal:140,p:21.3,f:5.0,c:0.5,fiber:0,ca:4,fe:2.5,va:3,b1:0.09,b2:0.20,vc:1,vd:0,salt:0.1},
+  minced:{name:"合いびき肉",unit:"",cat:"肉",kcal:221,p:17.2,f:17.1,c:0.4,fiber:0,ca:8,fe:1.6,va:11,b1:0.5,b2:0.19,vc:1,vd:0.1,salt:0.2},
+  bacon:{name:"ベーコン",unit:"1枚 約18g",cat:"肉",kcal:400,p:12.9,f:39.1,c:0.3,fiber:0,ca:6,fe:0.6,va:8,b1:0.47,b2:0.14,vc:20,vd:0.5,salt:2.0},
+  sausage:{name:"ウインナー",unit:"1本 約20g",cat:"肉",kcal:319,p:11.5,f:29.3,c:3.3,fiber:0,ca:6,fe:0.5,va:2,b1:0.35,b2:0.12,vc:16,vd:0.4,salt:1.9},
+  lamb:{name:"ラム肉",unit:"",cat:"肉",kcal:198,p:19.3,f:13.6,c:0.2,fiber:0,ca:3,fe:1.7,va:6,b1:0.15,b2:0.23,vc:1,vd:0,salt:0.2},
+
+  salmon:{name:"鮭",unit:"1切れ 約80g",cat:"魚介",kcal:133,p:22.3,f:4.1,c:0.1,fiber:0,ca:14,fe:0.5,va:11,b1:0.15,b2:0.21,vc:1,vd:32.0,salt:0.2},
+  saba:{name:"さば",unit:"半身1切れ 約100g",cat:"魚介",kcal:211,p:20.6,f:16.8,c:0.3,fiber:0,ca:6,fe:1.2,va:37,b1:0.21,b2:0.31,vc:1,vd:5.1,salt:0.3},
+  tuna:{name:"まぐろ赤身",unit:"刺身5切れ 約80g",cat:"魚介",kcal:125,p:26.4,f:1.4,c:0.1,fiber:0,ca:5,fe:1.1,va:83,b1:0.10,b2:0.05,vc:2,vd:5.0,salt:0.1},
+  cod:{name:"たら",unit:"1切れ 約80g",cat:"魚介",kcal:77,p:17.6,f:0.2,c:0.1,fiber:0,ca:32,fe:0.2,va:10,b1:0.10,b2:0.10,vc:0,vd:1.0,salt:0.3},
+  yellowtail:{name:"ぶり",unit:"1切れ 約80g",cat:"魚介",kcal:257,p:21.4,f:17.6,c:0.3,fiber:0,ca:5,fe:1.3,va:50,b1:0.23,b2:0.36,vc:2,vd:8.0,salt:0.1},
+  sardine:{name:"いわし",unit:"1尾 約60g",cat:"魚介",kcal:169,p:19.2,f:9.2,c:0.2,fiber:0,ca:74,fe:2.1,va:11,b1:0.03,b2:0.39,vc:0,vd:32.0,salt:0.2},
+  shrimp:{name:"えび",unit:"3〜4尾 約60g",cat:"魚介",kcal:82,p:18.4,f:0.3,c:0.1,fiber:0,ca:41,fe:0.3,va:0,b1:0.02,b2:0.03,vc:0,vd:0,salt:0.4},
+  squid:{name:"いか",unit:"",cat:"魚介",kcal:76,p:17.9,f:0.8,c:0.1,fiber:0,ca:11,fe:0.1,va:13,b1:0.04,b2:0.05,vc:1,vd:0,salt:0.5},
+  octopus:{name:"たこ",unit:"",cat:"魚介",kcal:70,p:16.4,f:0.7,c:0.1,fiber:0,ca:16,fe:0.6,va:5,b1:0.03,b2:0.09,vc:0,vd:0,salt:0.7},
+  scallop:{name:"ホタテ",unit:"3個 約60g",cat:"魚介",kcal:66,p:13.5,f:0.3,c:1.5,fiber:0,ca:22,fe:2.2,va:8,b1:0.03,b2:0.10,vc:2,vd:0,salt:0.8},
+  clam:{name:"あさり",unit:"殻付き10個 約100g",cat:"魚介",kcal:27,p:6.0,f:0.3,c:0.4,fiber:0,ca:66,fe:3.8,va:2,b1:0.02,b2:0.16,vc:1,vd:0,salt:2.2},
+  shijimi:{name:"しじみ",unit:"殻付き大さじ3 約30g",cat:"魚介",kcal:51,p:7.5,f:1.4,c:4.5,fiber:0,ca:240,fe:8.3,va:33,b1:0.02,b2:0.44,vc:1,vd:0.2,salt:0.4},
+  mentaiko:{name:"明太子",unit:"1腹 約60g",cat:"魚介",kcal:126,p:21.0,f:3.3,c:3.0,fiber:0,ca:23,fe:0.6,va:8,b1:0.34,b2:0.33,vc:76,vd:1.1,salt:5.6},
+
+  egg:{name:"卵",unit:"1個 約50g",cat:"卵",kcal:151,p:12.3,f:10.3,c:0.3,fiber:0,ca:51,fe:1.8,va:150,b1:0.06,b2:0.43,vc:0,vd:3.8,salt:0.4},
+
+  tofu:{name:"木綿豆腐",unit:"1/2丁 約150g",cat:"大豆製品",kcal:72,p:6.7,f:4.2,c:1.6,fiber:0.4,ca:86,fe:0.9,va:0,b1:0.07,b2:0.03,vc:0,vd:0,salt:0},
+  silkentofu:{name:"絹ごし豆腐",unit:"1/2丁 約150g",cat:"大豆製品",kcal:56,p:4.9,f:3.0,c:2.0,fiber:0.3,ca:57,fe:0.8,va:0,b1:0.10,b2:0.04,vc:0,vd:0,salt:0},
+  natto:{name:"納豆",unit:"1パック 約45g",cat:"大豆製品",kcal:190,p:16.5,f:10.0,c:12.1,fiber:6.7,ca:90,fe:3.3,va:0,b1:0.07,b2:0.56,vc:0,vd:0,salt:0},
+  soymilk:{name:"豆乳（無調整）",unit:"コップ1杯 約200ml",cat:"大豆製品",kcal:46,p:3.6,f:2.0,c:3.1,fiber:0.2,ca:15,fe:1.2,va:0,b1:0.03,b2:0.02,vc:0,vd:0,salt:0},
+  chickpea:{name:"ひよこ豆（茹）",unit:"",cat:"大豆製品",kcal:149,p:9.5,f:2.5,c:27.4,fiber:11.6,ca:42,fe:2.6,va:0,b1:0.16,b2:0.07,vc:0,vd:0,salt:0},
+  lentil:{name:"レンズ豆（茹）",unit:"",cat:"大豆製品",kcal:145,p:9.0,f:0.8,c:21.7,fiber:9.4,ca:22,fe:4.3,va:0,b1:0.20,b2:0.06,vc:0,vd:0,salt:0},
+
+  milk:{name:"牛乳",unit:"コップ1杯 約200ml",cat:"乳製品",kcal:67,p:3.3,f:3.8,c:4.8,fiber:0,ca:110,fe:0,va:38,b1:0.04,b2:0.15,vc:1,vd:0.3,salt:0.1},
+  yogurt:{name:"ヨーグルト（無糖）",unit:"1カップ 約100g",cat:"乳製品",kcal:56,p:3.6,f:3.0,c:4.9,fiber:0,ca:120,fe:0,va:33,b1:0.04,b2:0.14,vc:1,vd:0,salt:0.1},
+  cheese:{name:"チーズ（プロセス）",unit:"1切れ 約18g",cat:"乳製品",kcal:339,p:22.7,f:26.0,c:1.3,fiber:0,ca:630,fe:0.3,va:260,b1:0.03,b2:0.38,vc:0,vd:0,salt:2.8},
+  mozzarella:{name:"モッツァレラチーズ",unit:"",cat:"乳製品",kcal:269,p:18.4,f:19.9,c:2.2,fiber:0,ca:330,fe:0.1,va:130,b1:0.01,b2:0.19,vc:0,vd:0,salt:0.2},
+  creamcheese:{name:"クリームチーズ",unit:"大さじ1 約15g",cat:"乳製品",kcal:313,p:8.2,f:33.0,c:2.3,fiber:0,ca:70,fe:0.1,va:270,b1:0.02,b2:0.22,vc:0,vd:0,salt:0.7},
+  camembert:{name:"カマンベールチーズ",unit:"1切れ 約20g",cat:"乳製品",kcal:291,p:19.1,f:24.7,c:0.9,fiber:0,ca:460,fe:0.2,va:230,b1:0.03,b2:0.48,vc:0,vd:0.2,salt:2.0},
+
+  spinach:{name:"ほうれん草（ゆで）",unit:"1束 約200g",cat:"野菜",kcal:25,p:2.6,f:0.5,c:4.0,fiber:2.8,ca:69,fe:0.9,va:450,b1:0.05,b2:0.11,vc:19,vd:0,salt:0},
+  komatsuna:{name:"小松菜",unit:"1束 約200g",cat:"野菜",kcal:14,p:1.5,f:0.2,c:2.4,fiber:1.9,ca:170,fe:2.8,va:260,b1:0.09,b2:0.13,vc:39,vd:0,salt:0},
+  broccoli:{name:"ブロッコリー（ゆで）",unit:"1/2株 約100g",cat:"野菜",kcal:30,p:3.9,f:0.4,c:5.2,fiber:3.7,ca:38,fe:0.6,va:69,b1:0.06,b2:0.09,vc:54,vd:0,salt:0},
+  carrot:{name:"にんじん",unit:"1本 約150g",cat:"野菜",kcal:39,p:0.8,f:0.2,c:9.1,fiber:2.4,ca:26,fe:0.2,va:720,b1:0.04,b2:0.04,vc:4,vd:0,salt:0},
+  tomato:{name:"トマト",unit:"1個 約150g",cat:"野菜",kcal:20,p:0.9,f:0.1,c:4.9,fiber:1.0,ca:7,fe:0.2,va:45,b1:0.05,b2:0.02,vc:15,vd:0,salt:0},
+  cabbage:{name:"キャベツ",unit:"葉1枚 約50g",cat:"野菜",kcal:21,p:1.3,f:0.1,c:4.9,fiber:1.8,ca:43,fe:0.3,va:5,b1:0.04,b2:0.03,vc:41,vd:0,salt:0},
+  hakusai:{name:"白菜",unit:"葉1枚 約100g",cat:"野菜",kcal:13,p:0.8,f:0.1,c:3.2,fiber:1.3,ca:43,fe:0.3,va:8,b1:0.03,b2:0.03,vc:19,vd:0,salt:0},
+  lettuce:{name:"レタス",unit:"葉2枚 約40g",cat:"野菜",kcal:12,p:0.6,f:0.1,c:2.8,fiber:1.1,ca:19,fe:0.3,va:20,b1:0.05,b2:0.03,vc:5,vd:0,salt:0},
+  onion:{name:"玉ねぎ",unit:"1個 約200g",cat:"野菜",kcal:37,p:1.1,f:0.1,c:8.4,fiber:1.6,ca:17,fe:0.2,va:0,b1:0.04,b2:0.01,vc:8,vd:0,salt:0},
+  negi:{name:"ねぎ",unit:"1本 約100g",cat:"野菜",kcal:28,p:1.4,f:0.1,c:6.5,fiber:2.5,ca:36,fe:0.3,va:7,b1:0.05,b2:0.04,vc:14,vd:0,salt:0},
+  pepper:{name:"ピーマン",unit:"1個 約35g",cat:"野菜",kcal:20,p:0.9,f:0.2,c:4.9,fiber:2.3,ca:11,fe:0.4,va:33,b1:0.03,b2:0.03,vc:76,vd:0,salt:0},
+  paprika:{name:"パプリカ（赤）",unit:"1個 約150g",cat:"野菜",kcal:30,p:1.0,f:0.2,c:7.2,fiber:1.6,ca:7,fe:0.4,va:88,b1:0.06,b2:0.14,vc:170,vd:0,salt:0},
+  mushroom:{name:"きのこ（しめじ）",unit:"1パック 約100g",cat:"野菜",kcal:18,p:2.5,f:0.4,c:4.6,fiber:3.0,ca:2,fe:0.5,va:0,b1:0.15,b2:0.17,vc:0,vd:0.5,salt:0},
+  eggplant:{name:"なす",unit:"1本 約80g",cat:"野菜",kcal:22,p:1.1,f:0.1,c:5.1,fiber:2.2,ca:18,fe:0.3,va:8,b1:0.05,b2:0.05,vc:4,vd:0,salt:0},
+  cucumber:{name:"きゅうり",unit:"1本 約100g",cat:"野菜",kcal:13,p:1.0,f:0.1,c:3.0,fiber:1.1,ca:26,fe:0.3,va:28,b1:0.03,b2:0.03,vc:14,vd:0,salt:0},
+  daikon:{name:"大根",unit:"輪切り1切れ 約100g",cat:"野菜",kcal:18,p:0.4,f:0.1,c:4.1,fiber:1.3,ca:24,fe:0.2,va:0,b1:0.02,b2:0.01,vc:12,vd:0,salt:0},
+  burdock:{name:"ごぼう",unit:"1/2本 約100g",cat:"野菜",kcal:58,p:1.8,f:0.1,c:15.4,fiber:5.7,ca:46,fe:0.7,va:0,b1:0.05,b2:0.04,vc:3,vd:0,salt:0},
+  lotusroot:{name:"れんこん",unit:"",cat:"野菜",kcal:66,p:1.9,f:0.1,c:15.5,fiber:2.0,ca:20,fe:0.5,va:0,b1:0.10,b2:0.01,vc:48,vd:0,salt:0.1},
+  beansprout:{name:"もやし",unit:"1袋 約200g",cat:"野菜",kcal:14,p:1.7,f:0.1,c:2.6,fiber:1.3,ca:10,fe:0.2,va:0,b1:0.04,b2:0.05,vc:8,vd:0,salt:0},
+  pumpkin:{name:"かぼちゃ",unit:"",cat:"野菜",kcal:78,p:1.9,f:0.3,c:17.1,fiber:2.8,ca:15,fe:0.5,va:330,b1:0.07,b2:0.08,vc:43,vd:0,salt:0},
+  zucchini:{name:"ズッキーニ",unit:"",cat:"野菜",kcal:16,p:1.3,f:0.1,c:2.8,fiber:1.3,ca:24,fe:0.5,va:27,b1:0.05,b2:0.05,vc:20,vd:0,salt:0},
+  asparagus:{name:"アスパラガス",unit:"3本 約50g",cat:"野菜",kcal:21,p:2.6,f:0.2,c:3.9,fiber:1.8,ca:19,fe:0.7,va:31,b1:0.14,b2:0.15,vc:15,vd:0,salt:0},
+  garlic:{name:"にんにく",unit:"1片 約6g",cat:"野菜",kcal:136,p:6.4,f:0.9,c:27.5,fiber:6.2,ca:14,fe:0.8,va:0,b1:0.19,b2:0.07,vc:12,vd:0,salt:0},
+  basil:{name:"バジル（生）",unit:"",cat:"野菜",kcal:24,p:3.2,f:0.6,c:4.0,fiber:1.6,ca:240,fe:3.2,va:275,b1:0.03,b2:0.19,vc:16,vd:0,salt:0},
+
+  banana:{name:"バナナ",unit:"1本 約100g",cat:"果物",kcal:86,p:1.1,f:0.2,c:22.5,fiber:1.1,ca:6,fe:0.3,va:5,b1:0.05,b2:0.04,vc:16,vd:0,salt:0},
+  apple:{name:"りんご",unit:"1/2個 約130g",cat:"果物",kcal:54,p:0.2,f:0.1,c:14.6,fiber:1.5,ca:4,fe:0.1,va:2,b1:0.02,b2:0.01,vc:4,vd:0,salt:0},
+  orange:{name:"みかん",unit:"1個 約100g",cat:"果物",kcal:46,p:0.7,f:0.1,c:11.0,fiber:1.0,ca:21,fe:0.2,va:84,b1:0.10,b2:0.03,vc:32,vd:0,salt:0},
+  grapefruit:{name:"グレープフルーツ",unit:"",cat:"果物",kcal:38,p:0.9,f:0.1,c:9.0,fiber:0.6,ca:15,fe:0,va:0,b1:0.07,b2:0.02,vc:36,vd:0,salt:0},
+  kiwi:{name:"キウイ",unit:"1個 約90g",cat:"果物",kcal:51,p:1.0,f:0.2,c:13.4,fiber:2.6,ca:26,fe:0.3,va:4,b1:0.01,b2:0.02,vc:71,vd:0,salt:0},
+  strawberry:{name:"いちご",unit:"5粒 約75g",cat:"果物",kcal:31,p:0.9,f:0.1,c:7.1,fiber:1.4,ca:17,fe:0.3,va:1,b1:0.03,b2:0.02,vc:62,vd:0,salt:0},
+  grape:{name:"ぶどう",unit:"",cat:"果物",kcal:59,p:0.4,f:0.1,c:15.7,fiber:0.5,ca:6,fe:0.1,va:2,b1:0.04,b2:0.01,vc:2,vd:0,salt:0},
+  peach:{name:"桃",unit:"",cat:"果物",kcal:38,p:0.6,f:0.1,c:8.9,fiber:1.3,ca:4,fe:0.1,va:0,b1:0.01,b2:0.01,vc:8,vd:0,salt:0},
+  pineapple:{name:"パイナップル",unit:"",cat:"果物",kcal:54,p:0.6,f:0.1,c:13.7,fiber:1.5,ca:11,fe:0.2,va:3,b1:0.09,b2:0.02,vc:27,vd:0,salt:0},
+  avocado:{name:"アボカド",unit:"1/2個 約70g",cat:"果物",kcal:178,p:2.1,f:17.5,c:6.2,fiber:5.6,ca:8,fe:0.6,va:7,b1:0.09,b2:0.20,vc:12,vd:0,salt:0},
+  lime:{name:"ライム",unit:"1/2個",cat:"果物",kcal:27,p:0.6,f:0.1,c:9.3,fiber:2.0,ca:16,fe:0.2,va:0,b1:0.03,b2:0.01,vc:33,vd:0,salt:0},
+
+  almond:{name:"アーモンド",unit:"10粒 約12g",cat:"その他",kcal:609,p:19.6,f:54.2,c:10.8,fiber:10.4,ca:250,fe:3.6,va:0,b1:0.20,b2:1.06,vc:0,vd:0,salt:0},
+  honey:{name:"はちみつ",unit:"大さじ1 約21g",cat:"調味料",kcal:294,p:0.2,f:0,c:79.7,fiber:0,ca:2,fe:0.1,va:0,b1:0,b2:0.01,vc:0,vd:0,salt:0},
+  oligo:{name:"オリゴ糖シロップ",unit:"大さじ1 約21g",cat:"調味料",kcal:235,p:0,f:0,c:58.0,fiber:0,ca:0,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  flour:{name:"小麦粉",unit:"",cat:"調味料",kcal:368,p:8.3,f:1.5,c:75.8,fiber:2.5,ca:20,fe:0.5,va:0,b1:0.11,b2:0.03,vc:0,vd:0,salt:0},
+  oliveoil:{name:"オリーブオイル",unit:"大さじ1 約12g",cat:"調味料",kcal:921,p:0,f:100.0,c:0,fiber:0,ca:0,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  miso:{name:"味噌",unit:"大さじ1 約18g",cat:"調味料",kcal:192,p:12.5,f:6.0,c:19.6,fiber:4.9,ca:100,fe:4.0,va:0,b1:0.03,b2:0.10,vc:0,vd:0,salt:12.4},
+  soysauce:{name:"しょうゆ",unit:"大さじ1 約18g",cat:"調味料",kcal:71,p:7.7,f:0,c:7.9,fiber:0,ca:29,fe:1.7,va:0,b1:0.05,b2:0.17,vc:0,vd:0,salt:14.5},
+  mirin:{name:"みりん",unit:"大さじ1 約18g",cat:"調味料",kcal:241,p:0.1,f:0,c:43.2,fiber:0,ca:2,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  sugar:{name:"砂糖",unit:"大さじ1 約9g",cat:"調味料",kcal:384,p:0,f:0,c:99.3,fiber:0,ca:1,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  salt:{name:"塩",unit:"小さじ1 約6g",cat:"調味料",kcal:0,p:0,f:0,c:0,fiber:0,ca:22,fe:0.1,va:0,b1:0,b2:0,vc:0,vd:0,salt:97.0},
+  sake:{name:"酒（料理酒）",unit:"大さじ1 約15g",cat:"調味料",kcal:103,p:0.3,f:0,c:3.6,fiber:0,ca:2,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  katakuriko:{name:"片栗粉",unit:"大さじ1 約9g",cat:"調味料",kcal:330,p:0.1,f:0.1,c:81.6,fiber:0,ca:10,fe:0.5,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  mayo:{name:"マヨネーズ",unit:"大さじ1 約12g",cat:"調味料",kcal:669,p:1.4,f:75.3,c:3.6,fiber:0,ca:8,fe:0.3,va:20,b1:0.01,b2:0.03,vc:0,vd:0.3,salt:1.9},
+  ketchup:{name:"ケチャップ",unit:"大さじ1 約15g",cat:"調味料",kcal:106,p:1.6,f:0.2,c:25.6,fiber:0.5,ca:16,fe:0.4,va:15,b1:0.04,b2:0.04,vc:8,vd:0,salt:3.1},
+  oystersauce:{name:"オイスターソース",unit:"大さじ1 約18g",cat:"調味料",kcal:107,p:6.1,f:0.3,c:18.3,fiber:0.2,ca:14,fe:1.0,va:0,b1:0.01,b2:0.05,vc:0,vd:0,salt:11.4},
+  namplaa:{name:"ナンプラー",unit:"大さじ1 約18g",cat:"調味料",kcal:50,p:6.0,f:0,c:3.0,fiber:0,ca:23,fe:0.6,va:0,b1:0,b2:0.06,vc:0,vd:0,salt:22.9},
+  currypowder:{name:"カレー粉",unit:"大さじ1 約6g",cat:"調味料",kcal:415,p:12.7,f:11.6,c:63.3,fiber:36.5,ca:540,fe:29.0,va:0,b1:0.41,b2:0.28,vc:2,vd:0,salt:0.1},
+  curryroux:{name:"カレールウ",unit:"1皿分 約20g",cat:"調味料",kcal:474,p:6.5,f:28.0,c:47.0,fiber:3.5,ca:44,fe:2.6,va:0,b1:0.09,b2:0.07,vc:1,vd:0,salt:10.5},
+  gochujang:{name:"コチュジャン",unit:"大さじ1 約18g",cat:"調味料",kcal:190,p:6.0,f:2.2,c:39.6,fiber:3.0,ca:35,fe:1.5,va:0,b1:0.03,b2:0.10,vc:0,vd:0,salt:9.0},
+  doubanjiang:{name:"豆板醤",unit:"小さじ1 約6g",cat:"調味料",kcal:59,p:3.0,f:2.0,c:9.0,fiber:2.0,ca:20,fe:1.0,va:0,b1:0.01,b2:0.02,vc:0,vd:0,salt:17.8},
+  kimchi:{name:"キムチ",unit:"小皿1皿 約60g",cat:"調味料",kcal:27,p:1.7,f:0.2,c:4.2,fiber:1.9,ca:28,fe:0.5,va:43,b1:0.03,b2:0.07,vc:10,vd:0,salt:2.8},
+  coconutmilk:{name:"ココナッツミルク",unit:"1/2缶 約200ml",cat:"調味料",kcal:150,p:1.5,f:14.9,c:2.8,fiber:0.2,ca:5,fe:0.8,va:0,b1:0.01,b2:0,vc:1,vd:0,salt:0},
+  sesameoil:{name:"ごま油",unit:"大さじ1 約12g",cat:"調味料",kcal:921,p:0,f:100.0,c:0,fiber:0,ca:1,fe:0.1,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  parmesan:{name:"パルミジャーノ・ペコリーノ系チーズ",unit:"大さじ1 約6g",cat:"乳製品",kcal:445,p:44.0,f:30.8,c:1.9,fiber:0,ca:1300,fe:0.4,va:140,b1:0.02,b2:0.68,vc:0,vd:0,salt:3.8},
+  tianmianjiang:{name:"甜麺醤",unit:"大さじ1 約18g",cat:"調味料",kcal:249,p:8.5,f:3.4,c:44.2,fiber:2.6,ca:30,fe:1.5,va:0,b1:0.02,b2:0.06,vc:0,vd:0,salt:6.0},
+  chikuwa:{name:"ちくわ",unit:"1本 約25g",cat:"魚介",kcal:119,p:12.2,f:2.0,c:13.5,fiber:0,ca:25,fe:1.0,va:0,b1:0.05,b2:0.07,vc:0,vd:0,salt:2.1},
+  butter:{name:"バター",unit:"大さじ1 約12g",cat:"乳製品",kcal:700,p:0.6,f:81.0,c:0.2,fiber:0,ca:15,fe:0.1,va:520,b1:0,b2:0.03,vc:0,vd:0.6,salt:1.9},
+  duck:{name:"鴨肉",unit:"",cat:"肉",kcal:237,p:14.2,f:19.8,c:0.1,fiber:0,ca:5,fe:1.6,va:60,b1:0.24,b2:0.35,vc:1,vd:0,salt:0.2},
+  tteok:{name:"餅（トック）",unit:"",cat:"主食",kcal:235,p:4.2,f:0.5,c:52.6,fiber:0.8,ca:10,fe:0.4,va:0,b1:0.03,b2:0.02,vc:0,vd:0,salt:0},
+  corn:{name:"とうもろこし",unit:"1本 約200g",cat:"野菜",kcal:92,p:3.6,f:1.7,c:16.8,fiber:3.0,ca:3,fe:0.8,va:14,b1:0.15,b2:0.10,vc:8,vd:0,salt:0},
+  liver:{name:"鶏レバー",unit:"",cat:"肉",kcal:111,p:18.9,f:3.1,c:0.6,fiber:0,ca:5,fe:9.0,va:14000,b1:0.38,b2:1.80,vc:20,vd:0.2,salt:0.2},
+  nira:{name:"にら",unit:"1束 約100g",cat:"野菜",kcal:21,p:1.7,f:0.3,c:4.0,fiber:2.7,ca:48,fe:0.7,va:290,b1:0.06,b2:0.13,vc:19,vd:0,salt:0},
+  hijiki:{name:"ひじき（乾）",unit:"大さじ1 約5g",cat:"野菜",kcal:149,p:9.2,f:1.7,c:58.4,fiber:43.3,ca:1000,fe:58.2,va:360,b1:0.09,b2:0.42,vc:0,vd:0,salt:4.7},
+  kiriboshidaikon:{name:"切り干し大根（乾）",unit:"1袋 約30g",cat:"野菜",kcal:280,p:9.7,f:0.8,c:69.7,fiber:21.3,ca:540,fe:9.7,va:0,b1:0.35,b2:0.20,vc:28,vd:0,salt:0.1},
+  okara:{name:"おから",unit:"",cat:"大豆製品",kcal:88,p:6.1,f:3.6,c:13.8,fiber:11.5,ca:81,fe:1.3,va:0,b1:0.11,b2:0.03,vc:0,vd:0,salt:0},
+  ganmodoki:{name:"がんもどき",unit:"1個 約80g",cat:"大豆製品",kcal:223,p:15.3,f:17.8,c:1.5,fiber:1.4,ca:270,fe:3.6,va:2,b1:0.03,b2:0.04,vc:0,vd:0,salt:0.5},
+  koyadofu:{name:"高野豆腐（乾）",unit:"1個 約17g",cat:"大豆製品",kcal:496,p:50.5,f:34.1,c:4.2,fiber:2.5,ca:630,fe:7.5,va:0,b1:0.02,b2:0.02,vc:0,vd:0,salt:1.1},
+  aji:{name:"あじ",unit:"1尾 約100g",cat:"魚介",kcal:126,p:19.7,f:4.5,c:0.1,fiber:0,ca:66,fe:0.6,va:7,b1:0.13,b2:0.30,vc:0,vd:8.9,salt:0.3},
+  sawara:{name:"さわら",unit:"1切れ 約80g",cat:"魚介",kcal:161,p:20.1,f:9.7,c:0.1,fiber:0,ca:13,fe:0.8,va:12,b1:0.09,b2:0.35,vc:1,vd:7.0,salt:0.2},
+  sanma:{name:"さんま",unit:"1尾 約120g",cat:"魚介",kcal:287,p:18.1,f:24.6,c:0.1,fiber:0,ca:28,fe:1.4,va:16,b1:0.01,b2:0.28,vc:0,vd:15.7,salt:0.4},
+  harusame:{name:"春雨（乾）",unit:"1袋 約30g",cat:"主食",kcal:342,p:0.2,f:0.4,c:85.4,fiber:1.5,ca:24,fe:0.5,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  anko:{name:"あんこ（こしあん）",unit:"大さじ2 約40g",cat:"調味料",kcal:244,p:5.6,f:0.6,c:53.6,fiber:6.8,ca:29,fe:2.0,va:0,b1:0.02,b2:0.04,vc:0,vd:0,salt:0},
+  aburaage:{name:"油揚げ",unit:"1枚 約20g",cat:"大豆製品",kcal:377,p:23.4,f:34.4,c:0.4,fiber:1.1,ca:310,fe:3.2,va:0,b1:0.06,b2:0.04,vc:0,vd:0,salt:0},
+  konjac:{name:"こんにゃく",unit:"1/2枚 約125g",cat:"野菜",kcal:5,p:0.1,f:0,c:2.3,fiber:2.2,ca:43,fe:0.4,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  satoimo:{name:"里芋",unit:"2個 約100g",cat:"主食",kcal:58,p:1.5,f:0.1,c:13.1,fiber:2.3,ca:10,fe:0.5,va:0,b1:0.07,b2:0.02,vc:6,vd:0,salt:0},
+  cilantro:{name:"パクチー",unit:"",cat:"野菜",kcal:23,p:2.1,f:0.5,c:4.0,fiber:2.8,ca:67,fe:1.1,va:183,b1:0.08,b2:0.15,vc:40,vd:0,salt:0},
+};
+
+/* =====================================================
+   食品グループの並び順（在庫タブで見出しとして使用）
+   ===================================================== */
+const CAT_ORDER = ["主食","肉","魚介","卵","大豆製品","乳製品","野菜","果物","調味料","おやつ","その他"];
+
+/* =====================================================
+   料理名データベース（食事記録で「カレーライス」のように
+   料理名でも検索できるようにするための、1人前あたりの構成）
+   出典：クラシル・キッコーマン ホームクッキング・味の素パーク・
+   白ごはん.com・デリッシュキッチン等の定番レシピの分量を参考に
+   一般的な1人前として概算したもの。
+   ===================================================== */
+const DISHES = {
+  curryrice:{name:"カレーライス",unit:"1人前",items:[["rice",220],["potato",70],["carrot",40],["onion",70],["porkloin",80],["curryroux",20],["oliveoil",6]]},
+  nikujaga:{name:"肉じゃが",unit:"1人前",items:[["potato",180],["beef",70],["onion",60],["carrot",30],["soysauce",18],["mirin",18],["sugar",9],["sake",15]]},
+  oyakodon:{name:"親子丼",unit:"1人前",items:[["rice",200],["chickenthigh",100],["egg",100],["onion",60],["soysauce",15],["mirin",15],["sugar",6]]},
+  shijimimiso:{name:"しじみの味噌汁",unit:"1杯",items:[["shijimi",30],["miso",12]]},
+  tofumiso:{name:"豆腐とわかめの味噌汁",unit:"1杯",items:[["tofu",40],["miso",12]]},
+  hiyayakko:{name:"冷奴",unit:"1人前",items:[["silkentofu",150],["soysauce",9],["negi",5]]},
+  shogayaki_set:{name:"豚の生姜焼き定食",unit:"1人前",items:[["porkloin",120],["rice",180],["cabbage",50],["soysauce",15],["mirin",15]]},
+  shioyaki_set:{name:"焼き魚定食",unit:"1人前",items:[["salmon",90],["rice",180],["daikon",60],["soysauce",6]]},
+  ramen_shoyu:{name:"ラーメン（醤油）",unit:"1杯",items:[["udon",250],["porkbelly",40],["negi",10],["soysauce",20],["egg",50]]},
+  chahan:{name:"チャーハン",unit:"1人前",items:[["rice",220],["egg",50],["porkmince",40],["negi",15],["soysauce",10],["oliveoil",6]]},
+  omurice:{name:"オムライス",unit:"1人前",items:[["rice",200],["egg",100],["chickenthigh",60],["onion",40],["ketchup",25]]},
+  hamburg_set:{name:"ハンバーグ定食",unit:"1人前",items:[["minced",150],["egg",20],["rice",180],["cabbage",60],["ketchup",15]]},
+  karaage_set:{name:"唐揚げ定食",unit:"1人前",items:[["chickenthigh",150],["rice",180],["cabbage",60],["soysauce",10],["sake",10]]},
+  greensalad:{name:"グリーンサラダ",unit:"1人前",items:[["lettuce",60],["tomato",50],["cucumber",40],["oliveoil",6]]},
+  potatosalad:{name:"ポテトサラダ",unit:"1人前",items:[["potato",150],["cucumber",20],["egg",25],["mayo",20]]},
+  tamagoyaki:{name:"卵焼き",unit:"1人前",items:[["egg",100],["sugar",5],["soysauce",5]]},
+  onigiri:{name:"白米おにぎり",unit:"1個",items:[["rice",100],["salt",0.7]]},
+  napolitan:{name:"ナポリタン",unit:"1人前",items:[["pasta",220],["sausage",40],["pepper",30],["onion",30],["ketchup",30],["oliveoil",6]]},
+  margherita:{name:"マルゲリータピザ風",unit:"1人前",items:[["flour",100],["tomato",60],["mozzarella",50],["basil",2],["oliveoil",6]]},
+  okonomiyaki:{name:"お好み焼き",unit:"1枚",items:[["flour",100],["cabbage",150],["porkbelly",50],["egg",50],["mayo",12]]},
+  gyoza:{name:"餃子（6個）",unit:"6個",items:[["porkmince",100],["cabbage",80],["garlic",5],["flour",30],["soysauce",6]]},
+  sushi:{name:"にぎり寿司（8貫）",unit:"8貫",items:[["rice",160],["salmon",40],["tuna",40],["shrimp",30],["egg",20]]},
+  mapo_rice:{name:"麻婆豆腐定食",unit:"1人前",items:[["tofu",180],["minced",80],["doubanjiang",10],["tianmianjiang",4],["rice",180],["sesameoil",4]]},
+  bibimbap_dish:{name:"ビビンバ",unit:"1人前",items:[["rice",200],["beef",90],["spinach",70],["carrot",50],["beansprout",50],["egg",50],["gochujang",15],["sesameoil",9]]},
+  bulgogi_dish:{name:"プルコギ",unit:"1人前",items:[["beef",180],["onion",100],["carrot",50],["soysauce",24],["sugar",12],["sesameoil",9]]},
+  hoikoro_dish:{name:"回鍋肉",unit:"1人前",items:[["porkbelly",150],["cabbage",150],["pepper",30],["doubanjiang",9],["tianmianjiang",9]]},
+  carbonara_dish:{name:"スパゲッティカルボナーラ",unit:"1人前",items:[["pasta",200],["bacon",70],["egg",120],["parmesan",30]]},
+  gapao_rice:{name:"ガパオライス",unit:"1人前",items:[["minced",150],["pepper",40],["basil",5],["rice",200],["egg",50],["namplaa",10]]},
+  greencurry:{name:"タイ風グリーンカレー",unit:"1人前",items:[["chickenthigh",150],["coconutmilk",150],["eggplant",60],["rice",200],["namplaa",10]]},
+  banhmi:{name:"バインミー風サンド",unit:"1人前",items:[["bread",70],["porkloin",80],["carrot",30],["cabbage",30],["mayo",8]]},
+  // ---- 追加の定番料理（和食） ----
+  nikujaga_dish:{name:"肉じゃが",unit:"1人前",items:[["potato",180],["beef",70],["onion",60],["carrot",30],["soysauce",18],["mirin",18],["sugar",9],["sake",15]]},
+  buridaikon_dish:{name:"ぶり大根",unit:"1人前",items:[["yellowtail",120],["daikon",180],["soysauce",15],["mirin",15],["sugar",6]]},
+  tonjiru_dish:{name:"豚汁",unit:"1杯",items:[["porkbelly",40],["daikon",50],["carrot",25],["potato",50],["miso",15]]},
+  chikuzen_dish:{name:"筑前煮",unit:"1人前",items:[["chickenthigh",100],["burdock",50],["carrot",40],["potato",70],["konjac",50],["soysauce",15],["mirin",15],["sugar",6]]},
+  dashimaki_dish:{name:"だし巻き卵",unit:"1人前",items:[["egg",100],["soysauce",4],["sugar",2]]},
+  saba_misoni_dish:{name:"さばの味噌煮",unit:"1人前",items:[["saba",120],["miso",18],["sugar",9],["sake",10]]},
+  yakiniku_dish:{name:"焼肉（カルビ）",unit:"1人前",items:[["beef",150],["soysauce",12],["sesameoil",6]]},
+  tempura_dish:{name:"天ぷら盛り合わせ",unit:"1人前",items:[["shrimp",90],["sweetpotato",60],["pepper",30],["flour",40],["oliveoil",20]]},
+  chawanmushi_dish:{name:"茶碗蒸し",unit:"1個",items:[["egg",60],["chickenbreast",20],["shrimp",15]]},
+  gyudon_dish:{name:"牛丼",unit:"1人前",items:[["rice",220],["beef",120],["onion",80],["soysauce",18],["mirin",18],["sugar",9]]},
+  tondon_dish:{name:"豚丼",unit:"1人前",items:[["rice",220],["porkloin",120],["onion",60],["soysauce",18],["mirin",18],["sugar",9]]},
+  unadon_dish:{name:"うな丼",unit:"1人前",items:[["rice",200],["yellowtail",120],["soysauce",12],["mirin",12],["sugar",9]]},
+  tekkadon_dish:{name:"鉄火丼",unit:"1人前",items:[["rice",200],["tuna",120],["soysauce",9]]},
+  hiyashichuka_dish:{name:"冷やし中華",unit:"1人前",items:[["udon",220],["egg",50],["cucumber",40],["porkloin",50],["soysauce",18],["sugar",9]]},
+  yakisoba_dish:{name:"焼きそば",unit:"1人前",items:[["udon",220],["porkbelly",60],["cabbage",100],["carrot",30],["oystersauce",18]]},
+  katsudon_dish:{name:"かつ丼",unit:"1人前",items:[["rice",220],["porkloin",120],["egg",100],["onion",50],["soysauce",15],["mirin",15],["sugar",6],["flour",20],["oliveoil",15]]},
+  tonkatsu_dish:{name:"とんかつ",unit:"1人前",items:[["porkloin",150],["flour",20],["egg",20],["oliveoil",30],["cabbage",60]]},
+  chikuzenni_alt:{name:"おでん",unit:"1人前",items:[["daikon",150],["konjac",80],["chikuwa",50],["egg",50],["aburaage",30],["soysauce",9]]},
+  // ---- 追加の定番料理（中華・韓国・タイ・ベトナム） ----
+  subuta_dish:{name:"酢豚",unit:"1人前",items:[["porkloin",150],["pepper",50],["onion",60],["katakuriko",12],["ketchup",18],["sugar",9]]},
+  ebimayo_dish:{name:"エビマヨ",unit:"1人前",items:[["shrimp",150],["mayo",18],["ketchup",6]]},
+  tantanmen_dish:{name:"担々麺",unit:"1人前",items:[["udon",220],["minced",90],["doubanjiang",9],["soysauce",15],["sesameoil",9]]},
+  samgyeopsal_dish:{name:"サムギョプサル",unit:"1人前",items:[["porkbelly",200],["lettuce",80],["garlic",8],["gochujang",10]]},
+  yangnyeom_dish:{name:"ヤンニョムチキン",unit:"1人前",items:[["chickenthigh",250],["gochujang",18],["honey",12],["soysauce",9]]},
+  japchae_dish:{name:"チャプチェ",unit:"1人前",items:[["soba",180],["beef",100],["carrot",50],["spinach",60],["soysauce",18],["sesameoil",9]]},
+  padthai_dish:{name:"パッタイ",unit:"1人前",items:[["pho",200],["shrimp",100],["egg",50],["beansprout",60],["namplaa",15]]},
+  tomyum_dish:{name:"トムヤムクン",unit:"1杯",items:[["shrimp",100],["mushroom",60],["tomato",60],["namplaa",10],["lime",10]]},
+  khaomangai_dish:{name:"カオマンガイ",unit:"1人前",items:[["rice",200],["chickenbreast",150],["namplaa",10]]},
+  freshspring_dish:{name:"生春巻き",unit:"2本",items:[["shrimp",60],["lettuce",40],["cucumber",30],["namplaa",6]]},
+  buncha_dish:{name:"ブンチャー",unit:"1人前",items:[["pho",200],["porkbelly",150],["namplaa",18],["sugar",12]]},
+};
+
+/* =====================================================
+   おやつ・お菓子（100gあたりの概算値）。市販の代表的な製品名も
+   検索できるよう、メーカー名つきで登録している（実際の商品と多少
+   前後する概算値。パッケージ記載の栄養成分表示が最も正確）。
+   ===================================================== */
+Object.assign(FOODS, {
+  cookie:{name:"クッキー",unit:"1枚 約10g",cat:"おやつ",kcal:511,p:5.6,f:27.6,c:61.8,fiber:1.3,ca:31,fe:0.6,va:22,b1:0.06,b2:0.06,vc:0,vd:0,salt:0.5},
+  senbei:{name:"しょうゆせんべい",unit:"1枚 約20g",cat:"おやつ",kcal:373,p:7.3,f:1.0,c:83.9,fiber:0.6,ca:8,fe:0.4,va:0,b1:0.04,b2:0.03,vc:0,vd:0,salt:1.7},
+  softserve:{name:"ソフトクリーム",unit:"1個 約110g",cat:"おやつ",kcal:196,p:3.7,f:5.6,c:32.8,fiber:0,ca:130,fe:0.1,va:50,b1:0.03,b2:0.16,vc:1,vd:0.1,salt:0.2},
+  icecream:{name:"アイスクリーム（バニラ）",unit:"カップ1個 約150g",cat:"おやつ",kcal:212,p:3.9,f:12.0,c:23.2,fiber:0.1,ca:130,fe:0.1,va:100,b1:0.06,b2:0.22,vc:1,vd:0.1,salt:0.1},
+  sherbet:{name:"シャーベット",unit:"1個 約100g",cat:"おやつ",kcal:127,p:0.5,f:0.1,c:31.9,fiber:0,ca:6,fe:0,va:0,b1:0,b2:0,vc:2,vd:0,salt:0},
+  chocolate:{name:"チョコレート（ミルク）",unit:"1枚 約50g",cat:"おやつ",kcal:558,p:6.9,f:34.1,c:55.8,fiber:3.9,ca:240,fe:2.4,va:66,b1:0.19,b2:0.41,vc:0,vd:0,salt:0.2},
+  candy:{name:"あめ",unit:"1粒 約4g",cat:"おやつ",kcal:389,p:0,f:0,c:97.0,fiber:0,ca:4,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  gummy:{name:"グミ",unit:"1袋 約50g",cat:"おやつ",kcal:334,p:6.6,f:0,c:78.4,fiber:0,ca:20,fe:1.0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0.1},
+  anmitsu:{name:"あんみつ",unit:"1個 約200g",cat:"おやつ",kcal:156,p:2.6,f:0.2,c:35.8,fiber:2.8,ca:30,fe:1.0,va:0,b1:0.01,b2:0.02,vc:0,vd:0,salt:0.1},
+  creampuff:{name:"シュークリーム",unit:"1個 約80g",cat:"おやつ",kcal:223,p:5.5,f:11.4,c:25.3,fiber:0.3,ca:75,fe:0.5,va:110,b1:0.06,b2:0.18,vc:1,vd:0.7,salt:0.2},
+  pudding:{name:"プリン",unit:"1個 約90g",cat:"おやつ",kcal:126,p:5.5,f:5.0,c:14.7,fiber:0,ca:81,fe:0.5,va:90,b1:0.05,b2:0.20,vc:1,vd:1.0,salt:0.2},
+  cheesecake:{name:"チーズケーキ",unit:"1切れ 約100g",cat:"おやつ",kcal:318,p:8.5,f:21.2,c:23.1,fiber:0.2,ca:70,fe:0.4,va:200,b1:0.05,b2:0.20,vc:1,vd:0.7,salt:0.4},
+  montblanc:{name:"モンブラン",unit:"1個 約100g",cat:"おやつ",kcal:340,p:3.8,f:18.0,c:41.0,fiber:2.0,ca:50,fe:0.8,va:120,b1:0.06,b2:0.12,vc:5,vd:0.3,salt:0.2},
+  kakinotane:{name:"柿の種",unit:"1袋 約100g",cat:"おやつ",kcal:459,p:9.1,f:14.6,c:73.7,fiber:1.7,ca:16,fe:1.0,va:0,b1:0.08,b2:0.03,vc:0,vd:0,salt:2.1},
+  potatochips:{name:"ポテトチップス",unit:"1袋 約60g",cat:"おやつ",kcal:554,p:4.7,f:35.2,c:54.7,fiber:4.2,ca:17,fe:1.7,va:0,b1:0.26,b2:0.06,vc:15,vd:0,salt:1.0},
+  taiyaki:{name:"たい焼き",unit:"1個 約120g",cat:"おやつ",kcal:227,p:5.4,f:1.6,c:47.5,fiber:1.5,ca:32,fe:0.9,va:5,b1:0.04,b2:0.03,vc:0,vd:0,salt:0.4},
+  dorayaki:{name:"どら焼き",unit:"1個 約80g",cat:"おやつ",kcal:282,p:6.4,f:2.8,c:59.0,fiber:1.6,ca:23,fe:1.0,va:20,b1:0.05,b2:0.06,vc:0,vd:0.5,salt:0.3},
+  daifuku:{name:"大福",unit:"1個 約70g",cat:"おやつ",kcal:223,p:4.2,f:0.5,c:50.5,fiber:1.5,ca:14,fe:0.6,va:0,b1:0.02,b2:0.01,vc:0,vd:0,salt:0},
+  castella:{name:"カステラ",unit:"1切れ 約50g",cat:"おやつ",kcal:319,p:6.9,f:4.6,c:61.8,fiber:0.5,ca:15,fe:0.7,va:60,b1:0.05,b2:0.11,vc:0,vd:0.6,salt:0.2},
+  // ブランド商品（代表的なもの・パッケージ記載値を参考にした概算。正確な値はパッケージ表示を優先してください）
+  meiji_milk_choco:{name:"明治ミルクチョコレート",unit:"1枚 約50g",cat:"おやつ",kcal:279,p:3.9,f:17.3,c:27.6,fiber:1.5,ca:120,fe:0.5,va:35,b1:0.06,b2:0.19,vc:0,vd:0,salt:0.06},
+  kinoko_no_yama:{name:"明治 きのこの山",unit:"1箱 約74g",cat:"おやつ",kcal:409,p:5.0,f:24.5,c:42.7,fiber:1.8,ca:60,fe:0.7,va:20,b1:0.08,b2:0.15,vc:0,vd:0,salt:0.2},
+  takenoko_no_sato:{name:"明治 たけのこの里",unit:"1箱 約70g",cat:"おやつ",kcal:377,p:4.3,f:19.9,c:45.4,fiber:1.2,ca:55,fe:0.6,va:15,b1:0.06,b2:0.12,vc:0,vd:0,salt:0.2},
+  essel_supercup:{name:"明治 エッセルスーパーカップ",unit:"1個 約200ml",cat:"おやつ",kcal:392,p:6.4,f:24.8,c:36.4,fiber:0,ca:220,fe:0.2,va:80,b1:0.06,b2:0.28,vc:1,vd:0.2,salt:0.3},
+  morinaga_caramel:{name:"森永ミルクキャラメル",unit:"1箱 約12粒 約58g",cat:"おやつ",kcal:225,p:1.6,f:4.9,c:44.7,fiber:0,ca:64,fe:0.1,va:12,b1:0.02,b2:0.06,vc:0,vd:0,salt:0.2},
+  hichew:{name:"森永 ハイチュウ",unit:"1本 約56g",cat:"おやつ",kcal:222,p:0.9,f:3.9,c:45.9,fiber:0,ca:5,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0.06},
+  in_jelly:{name:"森永 inゼリー",unit:"1パック 約180g",cat:"おやつ",kcal:180,p:0,f:0,c:45.0,fiber:0,ca:36,fe:1.6,va:83,b1:0.02,b2:0.02,vc:36,vd:0,salt:0.2},
+  otottoo:{name:"森永 おっとっと",unit:"1袋 約22g",cat:"おやつ",kcal:104,p:1.9,f:2.9,c:17.6,fiber:0.2,ca:8,fe:0.2,va:0,b1:0.01,b2:0.01,vc:0,vd:0,salt:0.3},
+  ghana_choco:{name:"ロッテ ガーナミルクチョコレート",unit:"1枚 約50g",cat:"おやつ",kcal:280,p:3.6,f:17.6,c:27.6,fiber:1.4,ca:110,fe:0.4,va:30,b1:0.05,b2:0.17,vc:0,vd:0,salt:0.05},
+  koala_march:{name:"ロッテ コアラのマーチ",unit:"1箱 約48g",cat:"おやつ",kcal:249,p:3.4,f:11.6,c:32.6,fiber:0.6,ca:25,fe:0.4,va:15,b1:0.04,b2:0.07,vc:0,vd:0,salt:0.15},
+  pie_no_mi:{name:"ロッテ パイの実",unit:"1箱 約64g",cat:"おやつ",kcal:349,p:3.8,f:20.4,c:37.4,fiber:0.8,ca:15,fe:0.3,va:10,b1:0.04,b2:0.05,vc:0,vd:0,salt:0.3},
+  yukimidaifuku:{name:"ロッテ 雪見だいふく",unit:"1個 約50g",cat:"おやつ",kcal:118,p:1.5,f:4.9,c:16.8,fiber:0.2,ca:35,fe:0.1,va:10,b1:0.02,b2:0.06,vc:0,vd:0,salt:0.05},
+  toppo:{name:"ロッテ トッポ",unit:"1箱 約50g",cat:"おやつ",kcal:264,p:3.2,f:13.6,c:32.4,fiber:0.6,ca:20,fe:0.3,va:10,b1:0.04,b2:0.06,vc:0,vd:0,salt:0.2},
+  xylitol_gum:{name:"ロッテ キシリトールガム",unit:"1粒 約1.5g",cat:"おやつ",kcal:264,p:0,f:0,c:96.0,fiber:0,ca:0,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0},
+  chateraise_softcream:{name:"シャトレーゼ ソフトクリーム",unit:"1個 約110g",cat:"おやつ",kcal:180,p:3.4,f:4.8,c:31.0,fiber:0,ca:120,fe:0.1,va:45,b1:0.03,b2:0.15,vc:1,vd:0.1,salt:0.2},
+  chateraise_roll:{name:"シャトレーゼ 生クリームロール",unit:"1切れ 約80g",cat:"おやつ",kcal:210,p:4.0,f:10.0,c:26.0,fiber:0.3,ca:50,fe:0.3,va:90,b1:0.04,b2:0.12,vc:1,vd:0.5,salt:0.1},
+  chateraise_daifuku:{name:"シャトレーゼ 生チョコ大福",unit:"1個 約50g",cat:"おやつ",kcal:160,p:2.2,f:5.0,c:27.0,fiber:0.8,ca:15,fe:0.4,va:10,b1:0.02,b2:0.03,vc:0,vd:0,salt:0.02},
+});
+const SNACK_CAT = "おやつ";
+
+/* =====================================================
+   レシピデータベース（在庫食材タブ用）
+   材料はグラム換算した構造化データを持ち、栄養成分と食塩相当量を
+   自動計算できるようにしている。分量は上記の主要レシピサイトの
+   標準的な分量を参考にした目安。
+   ===================================================== */
+const RECIPES = [
+  {name:"鶏むね肉の照り焼き", tag:"和食・主菜", time:"15分", main:["chickenbreast"],
+    items:[["chickenbreast",250],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["鶏むね肉を一口大に切る。","フライパンで両面焼き色をつける。","しょうゆ・みりん・砂糖を加え、とろみがつくまで煮からめる。"]},
+  {name:"鮭の塩焼き", tag:"和食・主菜", time:"12分", main:["salmon"],
+    items:[["salmon",90],["salt",1]],
+    steps:["鮭に塩をふり10分置く。","グリルまたはフライパンで両面焼く。","大根おろしを添える。"]},
+  {name:"豚ロースの生姜焼き", tag:"和食・主菜", time:"15分", main:["porkloin"],
+    items:[["porkloin",150],["soysauce",18],["mirin",15],["sake",10]],
+    steps:["豚肉に下味をつける。","フライパンで焼く。","たれを絡めて仕上げる。"]},
+  {name:"さばの味噌煮", tag:"和食・主菜", time:"20分", main:["saba","miso"],
+    items:[["saba",180],["miso",30],["sugar",12],["sake",15]],
+    steps:["さばに熱湯をかけ臭みを取る。","調味料と水を煮立て、さばを入れる。","落とし蓋をして15分煮る。"]},
+  {name:"牛肉と玉ねぎの炒め物", tag:"和食・主菜", time:"12分", main:["beef","onion"],
+    items:[["beef",150],["onion",200],["soysauce",15],["mirin",15]],
+    steps:["玉ねぎを薄切りにする。","牛肉と共に強火で炒める。","しょうゆ・みりんで味を整える。"]},
+  {name:"豆腐の味噌汁", tag:"和食・汁物", time:"10分", main:["tofu","miso"],
+    items:[["tofu",75],["miso",18]],
+    steps:["だし汁を温め、豆腐を加える。","煮立つ直前で味噌を溶き入れる。"]},
+  {name:"ほうれん草のおひたし", tag:"和食・副菜", time:"8分", main:["spinach"],
+    items:[["spinach",200],["soysauce",9]],
+    steps:["ほうれん草を茹でて水にさらす。","絞って切り、しょうゆをかける。"]},
+  {name:"ブロッコリーと卵のサラダ", tag:"和食・副菜", time:"12分", main:["broccoli","egg"],
+    items:[["broccoli",100],["egg",100],["mayo",18]],
+    steps:["ブロッコリーを茹でる。","卵を茹でて刻む。","マヨネーズで和える。"]},
+  {name:"納豆ご飯", tag:"和食・主食", time:"5分", main:["natto","rice"],
+    items:[["rice",150],["natto",45],["soysauce",5]],
+    steps:["納豆をよく混ぜる。","付属または少量のしょうゆを加える。","ご飯にのせる。"]},
+  {name:"トマトと卵の炒め物", tag:"中華・主菜", time:"10分", main:["tomato","egg"],
+    items:[["tomato",300],["egg",150],["oliveoil",9],["salt",1]],
+    steps:["卵を溶いて半熟に炒め、取り出す。","トマトを炒め、卵を戻して混ぜる。"]},
+  {name:"野菜炒め", tag:"和食・副菜", time:"10分", main:["cabbage","carrot","pepper"],
+    items:[["cabbage",100],["carrot",50],["pepper",35],["oliveoil",9],["salt",1]],
+    steps:["野菜を一口大に切る。","強火でさっと炒め、塩こしょうで味を整える。"]},
+  {name:"きのこと鶏もものパスタ", tag:"イタリア・主食", time:"18分", main:["pasta","mushroom","chickenthigh"],
+    items:[["pasta",200],["mushroom",100],["chickenthigh",100],["oliveoil",12],["salt",2]],
+    steps:["パスタを茹でる。","鶏肉ときのこを炒める。","茹で汁と絡めて仕上げる。"]},
+  {name:"えびとブロッコリーの炒め物", tag:"中華・主菜", time:"10分", main:["shrimp","broccoli"],
+    items:[["shrimp",150],["broccoli",100],["garlic",6],["oystersauce",12]],
+    steps:["ブロッコリーを下茹でする。","えびを炒め、ブロッコリーと合わせにんにくとオイスターソースで味付け。"]},
+  {name:"じゃがいもと豚バラの煮物", tag:"和食・主菜", time:"20分", main:["potato","porkbelly"],
+    items:[["potato",300],["porkbelly",150],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["じゃがいもを乱切りにする。","豚肉と炒め、だしと調味料で煮る。"]},
+  {name:"さつまいもとりんごのサラダ", tag:"和食・副菜", time:"15分", main:["sweetpotato","apple"],
+    items:[["sweetpotato",200],["apple",65],["mayo",18]],
+    steps:["さつまいもを蒸す。","角切りのりんごと和え、マヨネーズで味付け。"]},
+  {name:"ヨーグルトとバナナのボウル", tag:"洋食・朝食", time:"5分", main:["yogurt","banana"],
+    items:[["yogurt",150],["banana",100],["honey",10]],
+    steps:["バナナを切る。","ヨーグルトにのせ、はちみつをかける。"]},
+  {name:"豆乳スープ", tag:"洋食・汁物", time:"12分", main:["soymilk","onion"],
+    items:[["soymilk",200],["onion",100],["salt",1]],
+    steps:["玉ねぎを炒める。","豆乳を加え温める（沸騰させない）。","塩で味を整える。"]},
+  {name:"アボカドとまぐろの丼", tag:"和食・主食", time:"8分", main:["avocado","tuna","rice"],
+    items:[["avocado",70],["tuna",100],["rice",200],["soysauce",9]],
+    steps:["アボカドとまぐろを角切りにする。","しょうゆで和える。","ご飯にのせる。"]},
+  {name:"ごぼうと小松菜のきんぴら", tag:"和食・副菜", time:"12分", main:["burdock","komatsuna"],
+    items:[["burdock",100],["komatsuna",100],["oliveoil",6],["soysauce",12],["sugar",6]],
+    steps:["ごぼうを細切りにして水にさらす。","油で炒め、しょうゆ・砂糖で味付け。","小松菜を加えてさっと炒める。"]},
+  {name:"かぼちゃの煮物", tag:"和食・副菜", time:"15分", main:["pumpkin"],
+    items:[["pumpkin",250],["soysauce",12],["sugar",9]],
+    steps:["かぼちゃを一口大に切る。","だし汁と調味料で柔らかくなるまで煮る。"]},
+  {name:"豚キムチ炒め", tag:"韓国・主菜", time:"12分", main:["porkbelly","kimchi"],
+    items:[["porkbelly",150],["kimchi",100],["oliveoil",6]],
+    steps:["豚バラ肉を炒める。","キムチを加えてさらに炒める。","仕上げにごま油風味の油を回しかける。"]},
+  {name:"本格ビビンバ（韓国式）", tag:"韓国・主食", time:"25分", main:["beef","spinach","carrot","rice"],
+    url:"https://www.maangchi.com/recipe/bibimbap", urlLabel:"Maangchi.com",
+    items:[["rice",200],["beef",90],["spinach",70],["carrot",50],["beansprout",50],["zucchini",50],["mushroom",40],["egg",50],["gochujang",15],["sesameoil",12],["garlic",6],["soysauce",9]],
+    steps:["牛肉をしょうゆ・ごま油・にんにくで下味をつけ、さっと炒める。","ほうれん草・にんじん・もやし・ズッキーニ・きのこをそれぞれ別に茹でるか炒め、塩少々とごま油で和えてナムルにする（ナムルは1種類ずつ和えるのが本格派）。","器にご飯を盛り、野菜と牛肉を彩りよく並べ、目玉焼きをのせる。","コチュジャンを添え、食べる直前によく混ぜる。"]},
+  {name:"豆腐チゲスープ", tag:"韓国・汁物", time:"15分", main:["tofu","kimchi","porkbelly"],
+    items:[["tofu",100],["kimchi",100],["porkbelly",80],["gochujang",6]],
+    steps:["豚肉を炒め、キムチを加えて炒め合わせる。","水とだしを加えて煮立て、豆腐を加える。","コチュジャンで辛さを調整する。"]},
+  {name:"プルコギ（韓国式焼き肉）", tag:"韓国・主菜", time:"20分（漬け込み時間別）", main:["beef","onion","carrot"],
+    items:[["beef",180],["onion",100],["carrot",50],["negi",20],["soysauce",24],["sugar",12],["sesameoil",9],["garlic",6]],
+    steps:["牛肉をしょうゆ・砂糖・ごま油・にんにくのタレに30分ほど漬け込む。","玉ねぎ・にんじん・ねぎを切る。","強火で牛肉と野菜を炒め合わせる。"]},
+  {name:"本格麻婆豆腐（四川式）", tag:"中華・主菜", time:"20分", main:["tofu","minced","doubanjiang"],
+    url:"https://m.xiachufang.com/recipe/102188917/", urlLabel:"下厨房",
+    items:[["tofu",280],["minced",120],["doubanjiang",15],["tianmianjiang",6],["negi",15],["garlic",6],["sake",10],["soysauce",6],["katakuriko",10],["sesameoil",6]],
+    steps:["豆腐は1.5cm角に切り、軽く塩を加えた熱湯で霜降りにして水気を切る（崩れ防止）。","油でにんにく・ねぎを炒め、豆板醤と甜麺醤を加えて香りが立つまで弱火で炒める。","ひき肉を加えて炒め、酒・しょうゆ・水を加えてひと煮立ちさせる。","豆腐を加えて崩さないように優しく煮て、水溶き片栗粉でとろみをつけ、仕上げにごま油を回しかける。"]},
+  {name:"回鍋肉（ホイコーロー）", tag:"中華・主菜", time:"15分", main:["porkbelly","cabbage"],
+    items:[["porkbelly",150],["cabbage",150],["pepper",30],["doubanjiang",9],["tianmianjiang",9],["garlic",6],["sesameoil",6]],
+    steps:["豚バラ肉を茹でるか下焼きしてから薄切りにする。","キャベツとピーマンを大きめに切る。","にんにくと豆板醤を油で炒め、豚肉を戻し入れて炒める。","甜麺醤を加えて野菜と炒め合わせ、ごま油で香りづけする。"]},
+  {name:"チンジャオロース", tag:"中華・主菜", time:"12分", main:["beef","pepper","onion"],
+    items:[["beef",150],["pepper",70],["onion",60],["oystersauce",15]],
+    steps:["牛肉とピーマン・玉ねぎを細切りにする。","強火で炒め、オイスターソースで味付け。"]},
+  {name:"エビチリ", tag:"中華・主菜", time:"15分", main:["shrimp","tomato","garlic"],
+    items:[["shrimp",200],["tomato",100],["garlic",6],["ketchup",30],["doubanjiang",6]],
+    steps:["えびに下味をつけて炒める。","にんにくとトマトベースのチリソースを絡める。"]},
+  {name:"カプレーゼ", tag:"イタリア・副菜", time:"5分", main:["tomato","mozzarella","basil"],
+    items:[["tomato",150],["mozzarella",100],["basil",3],["oliveoil",9]],
+    steps:["トマトとチーズを薄切りにする。","交互に並べ、バジルとオリーブオイルをかける。"]},
+  {name:"スパゲッティ・カルボナーラ（ローマ式）", tag:"イタリア・主食", time:"18分", main:["pasta","bacon","egg","parmesan"],
+    url:"https://blog.giallozafferano.it/unsecondoincucina/ricetta-pasta-alla-carbonara-ricetta-originale/", urlLabel:"GialloZafferano",
+    items:[["pasta",200],["bacon",70],["egg",120],["parmesan",30],["salt",1]],
+    steps:["本場ローマ流はグアンチャーレを使うが、入手しづらいのでベーコンで代用する。ベーコンを油をひかずにカリカリになるまで焼く。","卵とすりおろしたパルミジャーノ（またはペコリーノ）、黒こしょうをよく混ぜてクリーム状にする（生クリームは使わない）。","パスタを茹で、ベーコンの脂と絡める。","火を止めた状態で卵液を加え、余熱だけで手早く混ぜてとろりとさせる（強い火にかけると卵が固まってしまうので注意）。"]},
+  {name:"ペペロンチーノ", tag:"イタリア・主食", time:"15分", main:["pasta","garlic"],
+    items:[["pasta",200],["garlic",10],["oliveoil",18],["salt",2]],
+    steps:["にんにくをオリーブオイルでじっくり熱する。","茹でたパスタと絡める。","唐辛子と塩で味を整える。"]},
+  {name:"ミネストローネ", tag:"イタリア・汁物", time:"20分", main:["tomato","carrot","onion"],
+    items:[["tomato",200],["carrot",50],["onion",80],["chickpea",60],["oliveoil",9],["salt",2]],
+    steps:["野菜を角切りにして炒める。","水とトマトを加えて煮込む。","塩・こしょうで味を整える。"]},
+  {name:"えびときのこのアヒージョ", tag:"スペイン・主菜", time:"12分", main:["shrimp","mushroom","garlic"],
+    items:[["shrimp",150],["mushroom",100],["garlic",10],["oliveoil",60],["salt",1]],
+    steps:["オリーブオイルとにんにくを弱火で熱する。","えびときのこを加えて煮るように加熱する。","塩で味を整える。"]},
+  {name:"シーフードパエリア風", tag:"スペイン・主食", time:"25分", main:["rice","shrimp","tomato","pepper"],
+    items:[["rice",300],["shrimp",150],["tomato",100],["paprika",100],["oliveoil",12],["salt",2]],
+    steps:["米を洗わずオリーブオイルで炒める。","具材とだし汁を加えて炊く。","仕上げにレモンを添える。"]},
+  {name:"ガパオライス", tag:"タイ・主食", time:"15分", main:["minced","pepper","basil","rice"],
+    items:[["minced",150],["pepper",40],["basil",5],["rice",200],["egg",50],["namplaa",10]],
+    steps:["ひき肉とパプリカを炒める。","ナンプラーと砂糖で味付けし、バジルを加える。","目玉焼きをのせてご飯と合わせる。"]},
+  {name:"トムヤムクン", tag:"タイ・汁物", time:"18分", main:["shrimp","mushroom","tomato","lime"],
+    items:[["shrimp",150],["mushroom",100],["tomato",100],["lime",15],["namplaa",15]],
+    steps:["だし汁にえびときのこを入れて煮る。","ナンプラー・唐辛子で味付け。","ライムを搾って仕上げる。"]},
+  {name:"タイ風グリーンカレー", tag:"タイ・主菜", time:"20分", main:["chickenthigh","coconutmilk","eggplant"],
+    items:[["chickenthigh",150],["coconutmilk",150],["eggplant",60],["namplaa",10]],
+    steps:["鶏肉となすを炒める。","ココナッツミルクとカレーペーストを加えて煮込む。","ナンプラーで味を整える。"]},
+  {name:"フォー風スープ", tag:"ベトナム・主食", time:"18分", main:["pho","chickenbreast","beansprout"],
+    items:[["pho",200],["chickenbreast",100],["beansprout",50],["namplaa",10]],
+    steps:["鶏肉を茹でてスープを取る。","フォーともやしを加えて温める。","パクチー・ライムを添える。"]},
+  {name:"バインミー風サンド", tag:"ベトナム・主食", time:"15分", main:["bread","porkloin","carrot","cabbage"],
+    items:[["bread",70],["porkloin",80],["carrot",30],["cabbage",30],["mayo",8]],
+    steps:["豚肉を焼いて味付けする。","野菜を細切りにして甘酢に漬ける。","パンに具材とパクチーを挟む。"]},
+  {name:"えびの生春巻き風サラダ", tag:"ベトナム・副菜", time:"10分", main:["shrimp","cabbage","cucumber"],
+    items:[["shrimp",100],["cabbage",80],["cucumber",50],["namplaa",10]],
+    steps:["野菜を細切りにする。","茹でえびと合わせ、ナンプラードレッシングで和える。"]},
+  {name:"手羽先の唐揚げ", tag:"和食・主菜", time:"20分", main:["wingtip"],
+    items:[["wingtip",300],["soysauce",18],["sake",15],["katakuriko",15],["oliveoil",30]],
+    steps:["手羽先にしょうゆ・酒で下味をつける。","片栗粉をまぶして揚げ焼きにする。"]},
+  {name:"手羽元と大根の煮物", tag:"和食・主菜", time:"30分", main:["drumette","daikon"],
+    items:[["drumette",300],["daikon",250],["soysauce",24],["mirin",24],["sugar",12]],
+    steps:["手羽元を焼き色がつくまで焼く。","大根と調味料を加えて煮込む。","味がしみるまで弱火で煮る。"]},
+  {name:"ベーグルサンド（クリームチーズ）", tag:"洋食・朝食", time:"5分", main:["bagel","creamcheese"],
+    items:[["bagel",90],["creamcheese",30]],
+    steps:["ベーグルを半分に切り、軽くトーストする。","クリームチーズを塗る。"]},
+  {name:"カマンベールとはちみつのおつまみ", tag:"洋食・副菜", time:"5分", main:["camembert","honey"],
+    items:[["camembert",50],["honey",10]],
+    steps:["カマンベールを切り分ける。","はちみつをかける。"]},
+  {name:"しじみの味噌汁", tag:"和食・汁物", time:"15分", main:["shijimi"],
+    items:[["shijimi",50],["miso",15]],
+    steps:["しじみを砂抜きして洗う。","水から煮立て、アクを取る。","味噌を溶き入れる。"]},
+  {name:"明太子パスタ", tag:"和食・主食", time:"15分", main:["pasta","mentaiko"],
+    items:[["pasta",200],["mentaiko",60],["oliveoil",12],["soysauce",6]],
+    steps:["パスタを茹でる。","明太子をほぐしてオリーブオイル・しょうゆと和える。","茹でたパスタと合わせる。"]},
+  {name:"そばの温かいつゆそば", tag:"和食・主食", time:"12分", main:["soba"],
+    items:[["soba",180],["soysauce",30],["mirin",15]],
+    steps:["そばを茹でる。","めんつゆ風のつゆを作る。","そばにかける。"]},
+  {name:"肉じゃが", tag:"和食・主菜", time:"30分", main:["potato","beef"],
+    items:[["potato",300],["beef",120],["onion",100],["carrot",50],["konjac",60],["soysauce",30],["mirin",30],["sugar",15],["sake",15]],
+    steps:["牛肉と野菜を炒める。","だし汁を加えて煮立て、しょうゆ・みりん・砂糖を加える。","落とし蓋をして煮汁が少なくなるまで煮る。"]},
+  {name:"親子丼", tag:"和食・主食", time:"15分", main:["chickenthigh","egg","rice"],
+    items:[["rice",200],["chickenthigh",100],["egg",100],["onion",60],["soysauce",15],["mirin",15],["sugar",6]],
+    steps:["だし汁としょうゆ・みりん・砂糖を煮立て、鶏肉と玉ねぎを煮る。","溶き卵を回し入れ、半熟になったら火を止める。","ご飯にのせる。"]},
+  {name:"すき焼き風煮", tag:"和食・主菜", time:"20分", main:["beef","tofu","negi"],
+    items:[["beef",150],["tofu",150],["negi",60],["mushroom",50],["soysauce",24],["mirin",24],["sugar",12]],
+    steps:["牛肉を焼き付ける。","豆腐・ねぎ・きのこを加える。","割り下（しょうゆ・みりん・砂糖）で煮る。"]},
+  {name:"ぶり大根", tag:"和食・主菜", time:"30分", main:["yellowtail","daikon"],
+    items:[["yellowtail",200],["daikon",300],["soysauce",24],["mirin",24],["sugar",12],["sake",15]],
+    steps:["ぶりに熱湯をかけて臭みを取る。","大根を下茹でする。","調味料と共にことこと煮る。"]},
+  {name:"いわしの梅煮", tag:"和食・主菜", time:"25分", main:["sardine"],
+    items:[["sardine",240],["soysauce",18],["mirin",18],["sugar",9],["sake",15]],
+    steps:["いわしを霜降りにする。","梅干し・調味料と共に落とし蓋をして煮る。","煮汁が少なくなるまで煮詰める。"]},
+  {name:"たこときゅうりの酢の物", tag:"和食・副菜", time:"8分", main:["octopus","cucumber"],
+    items:[["octopus",100],["cucumber",100],["sugar",6],["salt",1]],
+    steps:["きゅうりを薄切りにして塩もみする。","たこと合わせ、酢・砂糖・塩で和える。"]},
+  {name:"厚揚げの照り焼き", tag:"和食・主菜", time:"10分", main:["aburaage"],
+    items:[["aburaage",100],["soysauce",12],["mirin",12],["sugar",6]],
+    steps:["油揚げを焼き色がつくまで焼く。","しょうゆ・みりん・砂糖のたれを絡める。"]},
+  {name:"ちくわと野菜の炒め物", tag:"和食・副菜", time:"10分", main:["chikuwa","pepper"],
+    items:[["chikuwa",75],["pepper",70],["carrot",50],["soysauce",9]],
+    steps:["ちくわと野菜を切る。","油で炒め、しょうゆで味付けする。"]},
+  {name:"里芋の煮っころがし", tag:"和食・副菜", time:"20分", main:["satoimo"],
+    items:[["satoimo",200],["soysauce",15],["mirin",15],["sugar",9]],
+    steps:["里芋を下茹でしてぬめりを取る。","だし汁と調味料で転がしながら煮る。"]},
+  {name:"きんぴらごぼう", tag:"和食・副菜", time:"12分", main:["burdock","carrot"],
+    items:[["burdock",120],["carrot",50],["oliveoil",9],["soysauce",12],["sugar",6]],
+    steps:["ごぼうとにんじんを細切りにする。","油で炒め、しょうゆ・砂糖で味付けする。"]},
+  {name:"ほうれん草の胡麻和え", tag:"和食・副菜", time:"8分", main:["spinach"],
+    items:[["spinach",200],["soysauce",9],["sugar",3]],
+    steps:["ほうれん草を茹でて水気を絞る。","すりごま・しょうゆ・砂糖で和える。"]},
+  {name:"筑前煮", tag:"和食・主菜", time:"30分", main:["chickenthigh","burdock","carrot"],
+    items:[["chickenthigh",150],["burdock",80],["carrot",60],["potato",100],["konjac",80],["soysauce",24],["mirin",24],["sugar",12]],
+    steps:["鶏肉と野菜を炒める。","だし汁を加えて煮立て、調味料を加える。","落とし蓋をして煮汁がなくなるまで煮る。"]},
+  {name:"だし巻き卵", tag:"和食・副菜", time:"10分", main:["egg"],
+    items:[["egg",150],["soysauce",6],["sugar",3]],
+    steps:["卵にだし汁・しょうゆ・砂糖を混ぜる。","卵焼き器で巻きながら焼く。"]},
+  {name:"豚汁", tag:"和食・汁物", time:"20分", main:["porkbelly","daikon","carrot"],
+    items:[["porkbelly",80],["daikon",100],["carrot",50],["potato",100],["miso",24]],
+    steps:["豚肉と野菜を炒める。","だし汁を加えて煮る。","味噌を溶き入れる。"]},
+  {name:"エビマヨ", tag:"中華・主菜", time:"12分", main:["shrimp"],
+    items:[["shrimp",200],["mayo",24],["ketchup",9],["katakuriko",9]],
+    steps:["えびに片栗粉をまぶして揚げ焼きにする。","マヨネーズとケチャップを混ぜたソースを絡める。"]},
+  {name:"酢豚", tag:"中華・主菜", time:"20分", main:["porkloin","pepper","onion"],
+    items:[["porkloin",180],["pepper",60],["onion",80],["katakuriko",15],["ketchup",24],["sugar",12],["soysauce",12]],
+    steps:["豚肉に片栗粉をまぶして揚げ焼きにする。","野菜を炒める。","ケチャップ・砂糖・しょうゆの甘酢あんを絡める。"]},
+  {name:"担々麺風ごまだれ麺", tag:"中華・主食", time:"18分", main:["udon","minced"],
+    items:[["udon",250],["minced",100],["doubanjiang",9],["soysauce",18],["sesameoil",9]],
+    steps:["ひき肉と豆板醤を炒める。","ごまだれとしょうゆでスープを作る。","麺にのせる。"]},
+  {name:"中華風たまごスープ", tag:"中華・汁物", time:"8分", main:["egg","negi"],
+    items:[["egg",50],["negi",15],["katakuriko",6],["salt",2]],
+    steps:["だし汁に塩で味をつけ、水溶き片栗粉でとろみをつける。","溶き卵を回し入れる。","ねぎを散らす。"]},
+  {name:"バンバンジー（棒々鶏）", tag:"中華・主菜", time:"15分", main:["chickenbreast","cucumber"],
+    items:[["chickenbreast",150],["cucumber",100],["sesameoil",9],["soysauce",12],["sugar",6]],
+    steps:["鶏むね肉を茹でて冷まし、細かく裂く。","きゅうりを細切りにする。","ごま油・しょうゆ・砂糖のたれをかける。"]},
+  {name:"サムギョプサル風", tag:"韓国・主菜", time:"12分", main:["porkbelly","lettuce"],
+    items:[["porkbelly",200],["lettuce",100],["garlic",10],["gochujang",12]],
+    steps:["豚バラ肉を厚めに切って焼く。","レタスとにんにくを添える。","コチュジャンをつけてレタスで巻いて食べる。"]},
+  {name:"ヤンニョムチキン風", tag:"韓国・主菜", time:"20分", main:["chickenthigh"],
+    items:[["chickenthigh",250],["katakuriko",18],["gochujang",18],["honey",12],["soysauce",9],["garlic",6]],
+    steps:["鶏肉に片栗粉をまぶして揚げ焼きにする。","コチュジャン・はちみつ・しょうゆ・にんにくのたれを煮立てる。","揚げた鶏肉にたれを絡める。"]},
+  {name:"チャプチェ風炒め", tag:"韓国・主食", time:"15分", main:["beef","carrot","spinach"],
+    items:[["soba",180],["beef",100],["carrot",50],["spinach",60],["soysauce",18],["sugar",9],["sesameoil",9]],
+    steps:["牛肉と野菜を炒める。","茹でた麺としょうゆ・砂糖・ごま油で炒め合わせる。"]},
+  {name:"ケランチム（韓国風茶碗蒸し風）", tag:"韓国・副菜", time:"12分", main:["egg"],
+    items:[["egg",150],["negi",10],["salt",1]],
+    steps:["卵をだし汁で溶いて塩で味付けする。","器に入れて蒸すか電子レンジで加熱する。","ねぎを散らす。"]},
+  {name:"パッタイ（タイ風焼きビーフン）", tag:"タイ・主食", time:"18分", main:["pho","shrimp","egg"],
+    items:[["pho",200],["shrimp",100],["egg",50],["beansprout",60],["namplaa",15],["sugar",9],["lime",10]],
+    steps:["フォーを戻す。","えびと卵を炒め、フォーともやしを加える。","ナンプラー・砂糖・ライムで味を整える。"]},
+  {name:"カオマンガイ（タイ風鶏飯）", tag:"タイ・主食", time:"30分", main:["chickenbreast","rice"],
+    items:[["rice",200],["chickenbreast",150],["garlic",6],["namplaa",12]],
+    steps:["鶏肉のゆで汁で米を炊く。","鶏肉は蒸すか茹でて薄切りにする。","ナンプラーベースのたれを添える。"]},
+  {name:"ソムタム風サラダ", tag:"タイ・副菜", time:"10分", main:["cucumber","carrot"],
+    items:[["cucumber",100],["carrot",60],["namplaa",12],["lime",15],["sugar",6]],
+    steps:["きゅうりとにんじんを細切りにする。","ナンプラー・ライム・砂糖のドレッシングで和える。"]},
+  {name:"生春巻き（ベトナム）", tag:"ベトナム・副菜", time:"15分", main:["shrimp","lettuce"],
+    items:[["shrimp",120],["lettuce",80],["cucumber",50],["namplaa",12],["lime",10]],
+    steps:["野菜とえびをライスペーパーで巻く。","ナンプラーとライムのたれを添える。"]},
+  {name:"ブンチャー（ベトナム風つけ麺）", tag:"ベトナム・主食", time:"20分", main:["pho","porkbelly"],
+    items:[["pho",200],["porkbelly",150],["namplaa",18],["sugar",12],["lime",10],["cilantro",5]],
+    steps:["豚肉を焼く。","ナンプラー・砂糖・ライムのつけだれを作る。","麺と香草を添える。"]},
+  {name:"ベトナム風揚げ春巻き", tag:"ベトナム・主菜", time:"20分", main:["porkmince","cabbage"],
+    items:[["porkmince",150],["cabbage",100],["carrot",30],["flour",30],["namplaa",9]],
+    steps:["ひき肉と野菜を混ぜてナンプラーで味付けする。","皮で包んで揚げる。"]},
+  {name:"コムタム（ベトナム風焼き豚ご飯）", tag:"ベトナム・主食", time:"20分", main:["rice","porkloin"],
+    items:[["rice",200],["porkloin",150],["namplaa",15],["sugar",9],["cucumber",50]],
+    steps:["豚肉をナンプラー・砂糖のたれに漬けて焼く。","ご飯にのせ、きゅうりを添える。"]},
+  {name:"カインチュア（ベトナム風酸味スープ）", tag:"ベトナム・汁物", time:"15分", main:["shrimp","tomato","pineapple"],
+    items:[["shrimp",100],["tomato",100],["pineapple",60],["namplaa",12],["lime",10]],
+    steps:["だし汁にトマトとパイナップルを入れて煮る。","えびを加えて火を通す。","ナンプラーとライムで酸味を整える。"]},
+  {name:"バインクオン（ベトナム風蒸し春巻き）", tag:"ベトナム・主食", time:"25分", main:["flour","porkmince","mushroom"],
+    items:[["flour",100],["porkmince",100],["mushroom",50],["namplaa",9]],
+    steps:["水溶き粉を薄く広げて蒸す。","炒めたひき肉ときのこを包む。","ナンプラーだれで食べる。"]},
+  // ---- 韓国料理（追加） ----
+  {name:"キムチチゲ", tag:"韓国・汁物", time:"15分", main:["kimchi","tofu","porkbelly"],
+    items:[["kimchi",150],["tofu",150],["porkbelly",100],["gochujang",9]],
+    steps:["豚肉を炒め、キムチを加えて炒め合わせる。","水を加えて煮立て、豆腐を加える。","コチュジャンで味を調整する。"]},
+  {name:"キムチチャーハン", tag:"韓国・主食", time:"12分", main:["rice","kimchi","porkbelly"],
+    items:[["rice",220],["kimchi",100],["porkbelly",60],["egg",50],["sesameoil",9]],
+    steps:["豚肉とキムチを炒める。","ご飯を加えて炒め合わせる。","仕上げにごま油をかけ、目玉焼きをのせる。"]},
+  {name:"麻婆茄子", tag:"中華・主菜", time:"15分", main:["eggplant","minced","doubanjiang"],
+    items:[["eggplant",200],["minced",100],["doubanjiang",9],["tianmianjiang",6],["garlic",6],["katakuriko",6]],
+    steps:["なすを素揚げまたは炒める。","ひき肉と豆板醤・甜麺醤を炒める。","なすを戻し入れ、水溶き片栗粉でとろみをつける。"]},
+  {name:"カルビタン（韓国式牛骨スープ）", tag:"韓国・汁物", time:"30分", main:["beef","daikon"],
+    items:[["beef",200],["daikon",150],["negi",20],["garlic",9],["salt",2]],
+    steps:["牛肉を茹でてアクを取る。","大根とにんにくを加えて煮込む。","塩で味を整え、ねぎを散らす。"]},
+  {name:"冷麺（韓国風冷たい麺）", tag:"韓国・主食", time:"15分", main:["soba","beef","egg"],
+    items:[["soba",200],["beef",80],["egg",50],["cucumber",50],["kimchi",40]],
+    steps:["そばを茹でて冷水でしめる。","冷たいスープ（だし・酢・砂糖）を用意する。","牛肉・きゅうり・ゆで卵・キムチをのせる。"]},
+  {name:"卵パン（韓国風たまごパン）", tag:"韓国・朝食", time:"15分", main:["flour","egg"],
+    items:[["flour",100],["egg",100],["milk",30],["sugar",12],["butter",9]],
+    steps:["卵とバターを型に入れて生地を流し込む。","丸ごと卵を割り入れる。","オーブンまたはフライパンで焼く。"]},
+  {name:"はちみつバターパン", tag:"韓国・おやつ", time:"10分", main:["bread","honey","butter"],
+    items:[["bread",90],["butter",18],["honey",15]],
+    steps:["パンにバターを塗って両面こんがり焼く。","はちみつをかける。"]},
+  {name:"ユッケジャンクッパ", tag:"韓国・主食", time:"25分", main:["beef","beansprout","rice"],
+    items:[["rice",200],["beef",120],["beansprout",80],["gochujang",12],["egg",50],["garlic",6]],
+    steps:["牛肉を細切りにして炒める。","もやしとだし汁を加えて煮込み、コチュジャンで辛みをつける。","溶き卵を回し入れ、ご飯にかける。"]},
+  {name:"ユッケジャンスープ", tag:"韓国・汁物", time:"25分", main:["beef","beansprout"],
+    items:[["beef",120],["beansprout",80],["gochujang",12],["egg",50],["garlic",6]],
+    steps:["牛肉を細切りにして炒める。","もやしとだし汁を加えて煮込み、コチュジャンで辛みをつける。","溶き卵を回し入れる。"]},
+  {name:"ヘジャングク（韓国式二日酔いスープ）", tag:"韓国・汁物", time:"25分", main:["beef","hakusai","beansprout"],
+    items:[["beef",100],["hakusai",100],["beansprout",80],["egg",50],["miso",12]],
+    steps:["牛肉を炒め、だし汁を加える。","白菜ともやしを加えて煮込む。","味噌で味を整え、溶き卵を加える。"]},
+  {name:"グリーンスムージー", tag:"洋食・朝食", time:"5分", main:["spinach","banana"],
+    items:[["spinach",50],["banana",100],["soymilk",150],["honey",9]],
+    steps:["材料をすべてミキサーに入れる。","なめらかになるまで撹拌する。"]},
+  {name:"餃子（焼き餃子）", tag:"中華・主菜", time:"20分", main:["porkmince","cabbage"],
+    items:[["porkmince",150],["cabbage",120],["garlic",6],["negi",15],["flour",50],["sesameoil",6],["soysauce",9]],
+    steps:["ひき肉・キャベツ・にんにく・ねぎを混ぜてしょうゆ・ごま油で味付けする。","皮に包む。","焼いて蒸し焼きにする。"]},
+  {name:"水餃子", tag:"中華・主菜", time:"20分", main:["porkmince","cabbage"],
+    items:[["porkmince",150],["cabbage",120],["garlic",6],["negi",15],["flour",50],["sesameoil",6]],
+    steps:["餃子の餡を作り皮で包む。","たっぷりの熱湯で茹でる。","浮き上がってきたら火が通っている合図。"]},
+  {name:"オムレツ", tag:"洋食・朝食", time:"8分", main:["egg"],
+    items:[["egg",150],["cheese",18],["mushroom",30],["butter",6]],
+    steps:["卵を溶き、チーズときのこを混ぜる。","バターを熱したフライパンで半熟に焼き上げる。"]},
+  {name:"オムライス", tag:"洋食・主食", time:"18分", main:["rice","egg","chickenthigh"],
+    items:[["rice",200],["egg",100],["chickenthigh",60],["onion",40],["ketchup",25],["butter",9]],
+    steps:["バターで鶏肉と玉ねぎを炒め、ケチャップライスを作る。","卵を焼いてライスを包む。","仕上げにケチャップをかける。"]},
+  {name:"ハンバーグ", tag:"洋食・主菜", time:"20分", main:["minced","egg","onion"],
+    items:[["minced",180],["egg",20],["onion",60],["ketchup",18],["oystersauce",9]],
+    steps:["ひき肉・玉ねぎ・卵を混ぜてこねる。","小判形にして両面を焼く。","ケチャップとオイスターソースでソースを作る。"]},
+  {name:"参鶏湯（サムゲタン）", tag:"韓国・汁物", time:"40分", main:["chickenthigh","rice","garlic"],
+    items:[["chickenthigh",250],["rice",60],["garlic",12],["negi",15],["salt",2]],
+    steps:["鶏肉と米・にんにくを鍋に入れ、たっぷりの水で煮込む。","アクを取りながら弱火でやわらかくなるまで煮る。","塩で味を整える。"]},
+  {name:"チェユッポックム（豚肉の辛味炒め）", tag:"韓国・主菜", time:"15分", main:["porkbelly","gochujang"],
+    items:[["porkbelly",180],["gochujang",18],["onion",60],["garlic",6],["sugar",9]],
+    steps:["豚肉をコチュジャン・にんにく・砂糖のたれに漬ける。","玉ねぎと共に強火で炒める。"]},
+  {name:"テンジャンチゲ（韓国味噌鍋）", tag:"韓国・汁物", time:"15分", main:["tofu","potato","miso"],
+    items:[["tofu",150],["potato",100],["onion",50],["miso",24]],
+    steps:["野菜と豆腐をだし汁で煮る。","味噌を溶き入れる。"]},
+  {name:"ケランマリ（韓国風卵巻き）", tag:"韓国・副菜", time:"12分", main:["egg","carrot"],
+    items:[["egg",150],["carrot",30],["negi",15]],
+    steps:["卵に細かく切った野菜を混ぜる。","フライパンで薄く広げて巻きながら焼く。"]},
+  {name:"トッポギ", tag:"韓国・おやつ", time:"15分", main:["tteok"],
+    items:[["tteok",200],["gochujang",18],["sugar",12],["chikuwa",50]],
+    steps:["トックを水で戻す。","コチュジャン・砂糖のたれで煮る。","ちくわを加えて煮絡める。"]},
+  {name:"スンドゥブチゲ（純豆腐チゲ）", tag:"韓国・汁物", time:"15分", main:["silkentofu","kimchi"],
+    items:[["silkentofu",200],["kimchi",100],["egg",50],["gochujang",9]],
+    steps:["キムチを炒めてだし汁を加える。","豆腐を崩しながら加える。","卵を落として仕上げる。"]},
+  // ---- 中華料理（追加） ----
+  {name:"紅焼肉（豚バラの醤油煮込み）", tag:"中華・主菜", time:"40分", main:["porkbelly"],
+    items:[["porkbelly",300],["soysauce",30],["sugar",18],["sake",20]],
+    steps:["豚バラを下茹でする。","しょうゆ・砂糖・酒でじっくり煮込む。","照りが出るまで煮詰める。"]},
+  {name:"宮保鶏丁（鶏肉とナッツの炒め）", tag:"中華・主菜", time:"15分", main:["chickenthigh","almond"],
+    items:[["chickenthigh",180],["almond",20],["pepper",40],["doubanjiang",9],["soysauce",12]],
+    steps:["鶏肉を炒める。","ピーマンと豆板醤を加えて炒め合わせる。","ナッツを加えてしょうゆで味を整える。"]},
+  {name:"白切鶏（茹で鶏）", tag:"中華・主菜", time:"25分", main:["chickenthigh"],
+    items:[["chickenthigh",250],["negi",15],["sesameoil",9],["soysauce",9]],
+    steps:["鶏肉を弱火で茹でる。","冷めたら食べやすく切る。","ねぎ・ごま油・しょうゆのたれをかける。"]},
+  {name:"蚝油生菜（レタスのオイスターソースがけ）", tag:"中華・副菜", time:"6分", main:["lettuce"],
+    items:[["lettuce",150],["oystersauce",12],["garlic",6]],
+    steps:["レタスをさっと茹でる。","にんにく入りのオイスターソースをかける。"]},
+  {name:"小籠包風スープ餃子", tag:"中華・主菜", time:"30分", main:["porkmince","flour"],
+    items:[["porkmince",150],["flour",80],["negi",10],["soysauce",6]],
+    steps:["ひき肉だねを作り、皮で包む。","蒸し器で10分ほど蒸す。"]},
+  {name:"酸辣湯（サンラータン）", tag:"中華・汁物", time:"12分", main:["tofu","egg"],
+    items:[["tofu",100],["egg",50],["mushroom",40],["katakuriko",9],["soysauce",9]],
+    steps:["だし汁にきのこと豆腐を入れて煮る。","水溶き片栗粉でとろみをつけ、溶き卵を回し入れる。","酢としょうゆで酸味と塩味を整える。"]},
+  {name:"青菜炒め（にんにく炒め）", tag:"中華・副菜", time:"6分", main:["komatsuna","garlic"],
+    items:[["komatsuna",200],["garlic",6],["oliveoil",9],["salt",1]],
+    steps:["にんにくを油で香りが立つまで炒める。","青菜を加えて強火でさっと炒める。","塩で味を整える。"]},
+  {name:"北京ダック風鴨肉の炒め物", tag:"中華・主菜", time:"15分", main:["duck","negi"],
+    items:[["duck",180],["negi",30],["tianmianjiang",12]],
+    steps:["鴨肉を焼く。","ねぎと共に甜麺醤で炒め合わせる。"]},
+  {name:"エビと卵のふわとろ炒め（芙蓉蟹風）", tag:"中華・主菜", time:"10分", main:["shrimp","egg"],
+    items:[["shrimp",100],["egg",150],["negi",15],["oystersauce",12]],
+    steps:["えびを軽く炒めておく。","溶き卵とねぎを合わせて焼く。","オイスターソースをかける。"]},
+  {name:"干焼蝦仁（えびのケチャップ炒め）", tag:"中華・主菜", time:"12分", main:["shrimp","ketchup"],
+    items:[["shrimp",200],["ketchup",30],["doubanjiang",6],["garlic",6]],
+    steps:["えびを炒める。","にんにく・豆板醤・ケチャップのソースを絡める。"]},
+  // ---- イタリア料理（追加） ----
+  {name:"リゾット（きのこ）", tag:"イタリア・主食", time:"25分", main:["rice","mushroom","parmesan"],
+    items:[["rice",180],["mushroom",100],["parmesan",20],["oliveoil",9],["butter",9]],
+    steps:["米を軽く炒める。","スープを少しずつ加えながら煮る。","パルミジャーノとバターを加えて仕上げる。"]},
+  {name:"ラザニア", tag:"イタリア・主食", time:"45分", main:["flour","minced","tomato","mozzarella"],
+    items:[["flour",150],["minced",150],["tomato",200],["mozzarella",100],["parmesan",20]],
+    steps:["ミートソースを作る。","生地とソース、チーズを層にする。","オーブンで焼く。"]},
+  {name:"ブルスケッタ", tag:"イタリア・副菜", time:"8分", main:["bread","tomato","basil"],
+    items:[["bread",60],["tomato",100],["garlic",6],["basil",3],["oliveoil",9]],
+    steps:["パンをトーストし、切ったにんにくをこすりつける。","トマトとバジルをのせる。","オリーブオイルをかける。"]},
+  {name:"コトレッタ（ミラノ風カツレツ）", tag:"イタリア・主菜", time:"20分", main:["porkloin","parmesan"],
+    items:[["porkloin",150],["flour",15],["egg",50],["parmesan",15],["butter",18]],
+    steps:["豚肉を薄く伸ばす。","衣（卵・パルミジャーノ）をつける。","バターでこんがり焼く。"]},
+  {name:"アクアパッツァ", tag:"イタリア・主菜", time:"20分", main:["salmon","tomato"],
+    items:[["salmon",180],["tomato",150],["garlic",6],["oliveoil",12],["salt",2]],
+    steps:["魚を焼き付ける。","トマトとにんにく、水を加えて蒸し煮にする。","塩で味を整える。"]},
+  {name:"ボロネーゼ", tag:"イタリア・主食", time:"30分", main:["pasta","minced","tomato"],
+    items:[["pasta",200],["minced",150],["tomato",200],["onion",50],["carrot",30],["oliveoil",9]],
+    steps:["野菜とひき肉を炒める。","トマトを加えてじっくり煮込む。","茹でたパスタと和える。"]},
+  {name:"サルティンボッカ", tag:"イタリア・主菜", time:"15分", main:["porkloin","bacon","basil"],
+    items:[["porkloin",150],["bacon",30],["basil",3],["butter",9]],
+    steps:["豚肉にベーコンとバジルをのせて巻く。","バターで焼く。"]},
+  {name:"ジェノベーゼパスタ", tag:"イタリア・主食", time:"15分", main:["pasta","basil","parmesan"],
+    items:[["pasta",200],["basil",20],["parmesan",20],["almond",15],["oliveoil",30],["garlic",6]],
+    steps:["バジル・にんにく・ナッツ・オリーブオイルをペースト状にする。","パルミジャーノを混ぜる。","茹でたパスタと和える。"]},
+  {name:"パニーニ", tag:"イタリア・主食", time:"10分", main:["bread","cheese"],
+    items:[["bread",90],["cheese",30],["porkloin",60],["tomato",40]],
+    steps:["パンに具材を挟む。","プレスして両面焼く。"]},
+  {name:"フォカッチャ", tag:"イタリア・主食", time:"25分", main:["flour"],
+    items:[["flour",200],["oliveoil",24],["salt",3]],
+    steps:["生地をこねて発酵させる。","オリーブオイルと塩をふる。","オーブンで焼く。"]},
+  // ---- タイ料理（追加） ----
+  {name:"トートマンプラー（タイ風魚のすり身揚げ）", tag:"タイ・主菜", time:"15分", main:["cod","currypowder"],
+    items:[["cod",200],["currypowder",6],["flour",15],["namplaa",9]],
+    steps:["魚をすり身状にし、調味料を混ぜる。","小判形にして揚げ焼きにする。"]},
+  {name:"カオパット（タイ風チャーハン）", tag:"タイ・主食", time:"12分", main:["rice","shrimp","egg"],
+    items:[["rice",220],["shrimp",100],["egg",50],["namplaa",12],["onion",30]],
+    steps:["えびと卵を炒める。","ご飯を加えて炒め合わせる。","ナンプラーで味付ける。"]},
+  {name:"マッサマンカレー", tag:"タイ・主菜", time:"35分", main:["beef","coconutmilk","potato"],
+    items:[["beef",180],["coconutmilk",200],["potato",150],["almond",20],["currypowder",12]],
+    steps:["牛肉を煮込む。","ココナッツミルクとカレー粉を加える。","じゃがいもとナッツを加えて柔らかく煮る。"]},
+  {name:"ラープ（タイ風ひき肉サラダ）", tag:"タイ・主菜", time:"12分", main:["minced","lime"],
+    items:[["minced",180],["lime",15],["namplaa",12],["cilantro",5],["onion",30]],
+    steps:["ひき肉を炒める。","ナンプラー・ライムで和える。","パクチーと玉ねぎを加える。"]},
+  // ---- 和食（追加） ----
+  {name:"かつ丼", tag:"和食・主食", time:"20分", main:["porkloin","egg","rice"],
+    items:[["rice",220],["porkloin",150],["egg",100],["onion",50],["flour",20],["oliveoil",20],["soysauce",15],["mirin",15]],
+    steps:["豚肉に衣をつけて揚げ焼きにする。","だし・しょうゆ・みりんで玉ねぎと煮て卵でとじる。","ご飯にのせる。"]},
+  {name:"牛丼", tag:"和食・主食", time:"15分", main:["beef","onion","rice"],
+    items:[["rice",220],["beef",120],["onion",80],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["牛肉と玉ねぎをだし・しょうゆ・みりん・砂糖で煮る。","ご飯にのせる。"]},
+  {name:"天ぷら盛り合わせ", tag:"和食・主菜", time:"25分", main:["shrimp","sweetpotato"],
+    items:[["shrimp",120],["sweetpotato",80],["pepper",40],["flour",50],["egg",30],["oliveoil",30]],
+    steps:["具材に衣をつける。","高温の油でカラッと揚げる。"]},
+  {name:"おでん", tag:"和食・主菜", time:"40分", main:["daikon","konjac","chikuwa"],
+    items:[["daikon",200],["konjac",100],["chikuwa",75],["egg",100],["aburaage",40],["soysauce",15]],
+    steps:["だし汁にしょうゆを加えて調味する。","具材を入れてことこと煮込む。","味がしみるまで弱火で煮る。"]},
+  {name:"冷やし中華", tag:"和食・主食", time:"15分", main:["udon","egg","cucumber"],
+    items:[["udon",220],["egg",50],["cucumber",40],["porkloin",50],["soysauce",18],["sugar",9]],
+    steps:["麺を茹でて冷水でしめる。","錦糸卵・きゅうり・チャーシューをのせる。","冷たいたれをかける。"]},
+  {name:"焼きそば", tag:"和食・主食", time:"12分", main:["udon","porkbelly","cabbage"],
+    items:[["udon",220],["porkbelly",60],["cabbage",100],["carrot",30],["oystersauce",18]],
+    steps:["麺と豚肉、野菜を炒める。","ソースで味付けする。"]},
+  {name:"とんかつ", tag:"和食・主菜", time:"15分", main:["porkloin"],
+    items:[["porkloin",150],["flour",20],["egg",20],["oliveoil",30],["cabbage",60]],
+    steps:["豚肉に衣をつける。","高温の油で揚げる。","千切りキャベツを添える。"]},
+  {name:"鉄火丼", tag:"和食・主食", time:"8分", main:["tuna","rice"],
+    items:[["rice",200],["tuna",120],["soysauce",9]],
+    steps:["まぐろを切る。","しょうゆに軽く漬ける。","ご飯にのせる。"]},
+  {name:"うな丼", tag:"和食・主食", time:"10分", main:["yellowtail","rice"],
+    items:[["rice",200],["yellowtail",120],["soysauce",12],["mirin",12],["sugar",9]],
+    steps:["蒲焼のたれを煮詰める。","焼いた魚にたれを絡める。","ご飯にのせる。"]},
+  {name:"茶碗蒸し", tag:"和食・副菜", time:"20分", main:["egg","chickenbreast"],
+    items:[["egg",100],["chickenbreast",40],["shrimp",30],["mushroom",20]],
+    steps:["卵とだし汁を混ぜる。","具材を器に入れて卵液を注ぐ。","蒸し器で蒸す。"]},
+  {name:"焼肉（カルビ）", tag:"和食・主菜", time:"10分", main:["beef"],
+    items:[["beef",200],["soysauce",12],["sesameoil",6]],
+    steps:["牛肉をたれに軽く漬ける。","強火で焼く。"]},
+  {name:"味噌ラーメン", tag:"和食・主食", time:"15分", main:["udon","miso","porkbelly"],
+    items:[["udon",250],["miso",24],["porkbelly",50],["beansprout",50],["negi",15]],
+    steps:["味噌ベースのスープを作る。","麺を茹でる。","豚肉ともやしをのせる。"]},
+  {name:"塩ラーメン風", tag:"和食・主食", time:"15分", main:["udon","chickenbreast"],
+    items:[["udon",250],["chickenbreast",80],["salt",3],["negi",15],["sesameoil",6]],
+    steps:["塩ベースのスープを作る。","麺を茹でる。","鶏肉とねぎをのせる。"]},
+  {name:"お好み焼き", tag:"和食・主食", time:"20分", main:["cabbage","porkbelly","flour"],
+    items:[["flour",100],["cabbage",150],["porkbelly",50],["egg",50],["mayo",12]],
+    steps:["粉と卵、キャベツを混ぜて生地を作る。","豚肉をのせて両面焼く。","ソース・マヨネーズをかける。"]},
+  {name:"たこ焼き", tag:"和食・主食", time:"20分", main:["octopus","flour"],
+    items:[["flour",100],["octopus",100],["egg",50],["negi",10],["mayo",12]],
+    steps:["生地を型に流し、たこを入れる。","くるくる返しながら丸く焼く。","ソース・マヨネーズをかける。"]},
+  {name:"竜田揚げ", tag:"和食・主菜", time:"15分", main:["chickenthigh"],
+    items:[["chickenthigh",250],["soysauce",18],["sake",10],["katakuriko",18],["oliveoil",30]],
+    steps:["鶏肉をしょうゆ・酒に漬ける。","片栗粉をまぶして揚げる。"]},
+  {name:"魯肉飯（ルーローハン）風", tag:"中華・主食", time:"40分", main:["porkbelly","rice"],
+    items:[["rice",200],["porkbelly",180],["soysauce",24],["sugar",12],["egg",50]],
+    steps:["豚バラを細かく切り、しょうゆ・砂糖でじっくり煮込む。","ご飯にのせ、ゆで卵を添える。"]},
+  {name:"キーマカレー", tag:"洋食・主食", time:"20分", main:["minced","curryroux","rice"],
+    items:[["rice",200],["minced",150],["onion",60],["curryroux",24],["tomato",60]],
+    steps:["ひき肉と玉ねぎを炒める。","トマトとカレールウを加えて煮込む。","ご飯にかける。"]},
+  {name:"チキンドリア", tag:"洋食・主食", time:"20分", main:["rice","chickenthigh","cheese"],
+    items:[["rice",180],["chickenthigh",100],["cheese",40],["onion",40],["butter",9]],
+    steps:["鶏肉と玉ねぎをバターで炒める。","ご飯にのせ、チーズをかける。","オーブントースターで焼く。"]},
+  {name:"ナポリタン", tag:"洋食・主食", time:"15分", main:["pasta","sausage"],
+    items:[["pasta",220],["sausage",40],["pepper",30],["onion",30],["ketchup",30],["oliveoil",9]],
+    steps:["パスタを茹でる。","ソーセージと野菜を炒める。","ケチャップで味付けし、パスタと和える。"]},
+  {name:"クリームシチュー", tag:"洋食・主菜", time:"30分", main:["chickenthigh","potato","milk"],
+    items:[["chickenthigh",150],["potato",150],["carrot",60],["onion",60],["milk",200],["flour",20],["butter",18]],
+    steps:["具材を炒め、水を加えて煮込む。","バターと小麦粉でルウを作り加える。","牛乳を加えてとろみをつける。"]},
+  {name:"ビーフシチュー", tag:"洋食・主菜", time:"60分", main:["beef","potato","carrot"],
+    items:[["beef",200],["potato",150],["carrot",60],["onion",80],["tomato",100],["curryroux",12]],
+    steps:["牛肉を焼き付ける。","野菜と共にじっくり煮込む。","デミグラス風に味を整える。"]},
+  {name:"ハヤシライス", tag:"洋食・主食", time:"25分", main:["beef","onion","rice"],
+    items:[["rice",200],["beef",150],["onion",80],["tomato",100],["ketchup",18]],
+    steps:["牛肉と玉ねぎを炒める。","トマトとケチャップを加えて煮込む。","ご飯にかける。"]},
+  {name:"チキン南蛮", tag:"和食・主菜", time:"20分", main:["chickenthigh","egg"],
+    items:[["chickenthigh",200],["flour",20],["egg",50],["oliveoil",30],["soysauce",12],["sugar",9],["mayo",18]],
+    steps:["鶏肉に衣をつけて揚げ焼きにする。","甘酢だれに絡める。","タルタルソース（卵・マヨネーズ）をかける。"]},
+  {name:"豚の角煮", tag:"和食・主菜", time:"60分", main:["porkbelly"],
+    items:[["porkbelly",300],["soysauce",30],["sugar",18],["sake",20],["egg",100]],
+    steps:["豚バラを下茹でする。","しょうゆ・砂糖・酒でじっくり煮込む。","ゆで卵を加えて味を含ませる。"]},
+  {name:"ホイコーロー丼", tag:"中華・主食", time:"15分", main:["porkbelly","cabbage","rice"],
+    items:[["rice",200],["porkbelly",130],["cabbage",120],["doubanjiang",9],["tianmianjiang",9]],
+    steps:["豚バラとキャベツを炒める。","豆板醤・甜麺醤で味付けする。","ご飯にのせる。"]},
+  {name:"蜂蜜バタートースト", tag:"洋食・朝食", time:"5分", main:["bread","honey","butter"],
+    items:[["bread",90],["butter",15],["honey",15]],
+    steps:["パンをトーストする。","バターを塗る。","はちみつをたっぷりかける。"]},
+  // ---- 和食・家庭料理（追加大量） ----
+  {name:"肉豆腐", tag:"和食・主菜", time:"15分", main:["beef","tofu"],
+    items:[["beef",120],["tofu",200],["negi",40],["soysauce",24],["mirin",24],["sugar",9]],
+    steps:["牛肉を炒める。","豆腐とねぎを加える。","しょうゆ・みりん・砂糖で煮る。"]},
+  {name:"鶏肉と大根の煮物", tag:"和食・主菜", time:"25分", main:["chickenthigh","daikon"],
+    items:[["chickenthigh",150],["daikon",250],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["鶏肉を焼き付ける。","大根を加えてだしで煮る。","調味料で味を整え、柔らかくなるまで煮る。"]},
+  {name:"さんまの塩焼き", tag:"和食・主菜", time:"15分", main:["sanma"],
+    items:[["sanma",120],["salt",1],["daikon",80]],
+    steps:["さんまに塩をふる。","グリルで両面焼く。","大根おろしを添える。"]},
+  {name:"卵かけご飯", tag:"和食・朝食", time:"3分", main:["rice","egg"],
+    items:[["rice",180],["egg",50],["soysauce",6]],
+    steps:["温かいご飯に卵を割り入れる。","しょうゆをかけて混ぜる。"]},
+  {name:"納豆キムチ", tag:"和食・副菜", time:"3分", main:["natto","kimchi"],
+    items:[["natto",45],["kimchi",50],["sesameoil",3]],
+    steps:["納豆とキムチを混ぜる。","ごま油を少量たらす。"]},
+  {name:"ひじきの煮物", tag:"和食・副菜", time:"20分", main:["hijiki","carrot"],
+    items:[["hijiki",10],["carrot",40],["aburaage",20],["soysauce",12],["sugar",9]],
+    steps:["ひじきを水で戻す。","にんじん・油揚げと共にだしで煮る。","しょうゆ・砂糖で味付けする。"]},
+  {name:"切り干し大根の煮物", tag:"和食・副菜", time:"20分", main:["kiriboshidaikon"],
+    items:[["kiriboshidaikon",20],["carrot",30],["aburaage",20],["soysauce",12],["sugar",9]],
+    steps:["切り干し大根を水で戻す。","にんじん・油揚げと共にだしで煮る。","しょうゆ・砂糖で味付けする。"]},
+  {name:"なすの煮浸し", tag:"和食・副菜", time:"12分", main:["eggplant"],
+    items:[["eggplant",160],["soysauce",15],["mirin",15]],
+    steps:["なすを素揚げまたは焼く。","だし・しょうゆ・みりんに浸す。"]},
+  {name:"生姜焼き丼", tag:"和食・主食", time:"15分", main:["porkloin","rice"],
+    items:[["rice",200],["porkloin",130],["onion",50],["soysauce",18],["mirin",15]],
+    steps:["豚肉を生姜だれで焼く。","ご飯にのせる。"]},
+  {name:"鶏そぼろ丼（三色丼）", tag:"和食・主食", time:"15分", main:["minced","egg","rice"],
+    items:[["rice",200],["minced",100],["egg",50],["spinach",50],["soysauce",15],["mirin",15],["sugar",9]],
+    steps:["ひき肉をしょうゆ・みりん・砂糖でそぼろにする。","炒り卵を作る。","ほうれん草と共にご飯にのせる。"]},
+  {name:"いなり寿司", tag:"和食・主食", time:"15分", main:["aburaage","rice"],
+    items:[["rice",200],["aburaage",60],["sugar",12],["soysauce",12]],
+    steps:["油揚げをしょうゆ・砂糖で甘辛く煮る。","酢飯を詰める。"]},
+  {name:"ちらし寿司", tag:"和食・主食", time:"20分", main:["rice","tuna","salmon"],
+    items:[["rice",220],["tuna",60],["salmon",60],["egg",50],["carrot",30]],
+    steps:["酢飯を作る。","具材を彩りよく散らす。"]},
+  {name:"卯の花（おから炒り）", tag:"和食・副菜", time:"15分", main:["okara"],
+    items:[["okara",100],["carrot",30],["aburaage",20],["soysauce",12],["sugar",9]],
+    steps:["おからを油で炒る。","にんじん・油揚げを加える。","しょうゆ・砂糖で味付けする。"]},
+  {name:"がんもどきの煮物", tag:"和食・副菜", time:"15分", main:["ganmodoki"],
+    items:[["ganmodoki",160],["soysauce",12],["mirin",12],["sugar",6]],
+    steps:["がんもどきを熱湯で油抜きする。","だし・調味料で煮含める。"]},
+  {name:"高野豆腐の含め煮", tag:"和食・副菜", time:"20分", main:["koyadofu"],
+    items:[["koyadofu",34],["carrot",30],["soysauce",12],["mirin",12],["sugar",6]],
+    steps:["高野豆腐を水で戻す。","だし・調味料でじっくり煮含める。"]},
+  {name:"あじの南蛮漬け", tag:"和食・主菜", time:"20分", main:["aji"],
+    items:[["aji",180],["flour",15],["oliveoil",20],["onion",50],["sugar",9],["soysauce",12]],
+    steps:["あじに粉をまぶして揚げ焼きにする。","甘酢だれと玉ねぎに漬け込む。"]},
+  {name:"さわらの西京焼き", tag:"和食・主菜", time:"15分（漬け込み時間別）", main:["sawara","miso"],
+    items:[["sawara",160],["miso",18],["mirin",9],["sugar",6]],
+    steps:["さわらを味噌床に漬ける。","焼き色がつくまで焼く。"]},
+  {name:"ぶりの照り焼き", tag:"和食・主菜", time:"15分", main:["yellowtail"],
+    items:[["yellowtail",180],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["ぶりを焼く。","しょうゆ・みりん・砂糖のたれを絡めて照りを出す。"]},
+  {name:"けんちん汁", tag:"和食・汁物", time:"20分", main:["tofu","daikon","burdock"],
+    items:[["tofu",100],["daikon",100],["burdock",50],["carrot",40],["konjac",40],["soysauce",12]],
+    steps:["根菜と豆腐を油で炒める。","だし汁を加えて煮る。","しょうゆで味を整える。"]},
+  {name:"白和え", tag:"和食・副菜", time:"12分", main:["tofu","spinach"],
+    items:[["tofu",100],["spinach",100],["sugar",6],["soysauce",6]],
+    steps:["豆腐を裏ごしする。","茹でたほうれん草と和える。","砂糖・しょうゆで味付けする。"]},
+  {name:"レバニラ炒め", tag:"中華・主菜", time:"12分", main:["liver","nira"],
+    items:[["liver",150],["nira",80],["beansprout",60],["oystersauce",15],["garlic",6]],
+    steps:["レバーを下処理して炒める。","にらともやしを加えて炒め合わせる。","オイスターソースで味付けする。"]},
+  {name:"麻婆春雨", tag:"中華・主食", time:"15分", main:["harusame","minced"],
+    items:[["harusame",40],["minced",100],["doubanjiang",9],["soysauce",12],["negi",15]],
+    steps:["ひき肉と豆板醤を炒める。","戻した春雨とスープを加えて煮からめる。"]},
+  {name:"ジャージャー麺", tag:"中華・主食", time:"18分", main:["udon","minced"],
+    items:[["udon",220],["minced",120],["tianmianjiang",18],["cucumber",40]],
+    steps:["ひき肉を甜麺醤で炒め肉味噌を作る。","麺にのせ、きゅうりを添える。"]},
+  {name:"中華丼", tag:"中華・主食", time:"18分", main:["rice","shrimp","porkloin"],
+    items:[["rice",200],["shrimp",80],["porkloin",80],["cabbage",80],["carrot",30],["katakuriko",12],["oystersauce",12]],
+    steps:["肉・魚介と野菜を炒める。","スープと調味料を加えとろみをつける。","ご飯にかける。"]},
+  {name:"天津飯", tag:"中華・主食", time:"15分", main:["rice","egg","shrimp"],
+    items:[["rice",200],["egg",150],["shrimp",50],["ketchup",18],["katakuriko",9]],
+    steps:["卵とえびで卵とじを作る。","ご飯にのせ、甘酢あんをかける。"]},
+  {name:"八宝菜", tag:"中華・主菜", time:"18分", main:["shrimp","porkloin","cabbage"],
+    items:[["shrimp",80],["porkloin",80],["cabbage",100],["carrot",30],["mushroom",40],["oystersauce",15],["katakuriko",9]],
+    steps:["肉・魚介を炒める。","野菜を加えて炒め合わせる。","オイスターソースととろみをつける。"]},
+  {name:"揚げ出し豆腐", tag:"和食・副菜", time:"12分", main:["tofu"],
+    items:[["tofu",200],["katakuriko",15],["oliveoil",20],["soysauce",12],["mirin",12]],
+    steps:["豆腐に片栗粉をまぶして揚げ焼きにする。","だし・しょうゆ・みりんのたれをかける。"]},
+  {name:"肉まん", tag:"中華・主食", time:"30分", main:["flour","porkmince"],
+    items:[["flour",150],["porkmince",120],["negi",20],["oystersauce",12],["sugar",6]],
+    steps:["肉あんを作る。","生地で包んで蒸す。"]},
+  {name:"あんまん", tag:"中華・おやつ", time:"30分", main:["flour","anko"],
+    items:[["flour",150],["anko",120],["sugar",9]],
+    steps:["生地であんを包む。","蒸し器で蒸す。"]},
+  {name:"よだれ鶏（口水鶏）", tag:"中華・主菜", time:"20分", main:["chickenbreast","doubanjiang"],
+    items:[["chickenbreast",200],["doubanjiang",9],["sesameoil",12],["garlic",9],["soysauce",12]],
+    steps:["鶏むね肉を茹でて冷まし、切る。","にんにく・豆板醤・ごま油・しょうゆのたれをかける。"]},
+  {name:"棒棒鶏サラダ", tag:"中華・副菜", time:"12分", main:["chickenbreast","cucumber"],
+    items:[["chickenbreast",150],["cucumber",100],["sesameoil",9],["soysauce",12]],
+    steps:["鶏肉を茹でて裂く。","きゅうりと共にごまだれで和える。"]},
+  {name:"キンパ（韓国海苔巻き）", tag:"韓国・主食", time:"25分", main:["rice","beef","spinach","carrot"],
+    items:[["rice",220],["beef",80],["spinach",60],["carrot",40],["egg",50],["sesameoil",9]],
+    steps:["具材をそれぞれ味付けして炒める・和える。","酢飯とともに巻きすで巻く。"]},
+  {name:"プデチゲ（部隊鍋）", tag:"韓国・汁物", time:"20分", main:["sausage","kimchi","tofu"],
+    items:[["sausage",100],["kimchi",120],["tofu",100],["tteok",100],["gochujang",12]],
+    steps:["具材を鍋に並べる。","だし汁とコチュジャンを加えて煮込む。"]},
+  {name:"冷しゃぶサラダ", tag:"和食・主菜", time:"12分", main:["porkloin","lettuce"],
+    items:[["porkloin",150],["lettuce",80],["cucumber",50],["soysauce",12],["lime",10]],
+    steps:["豚肉をさっと茹でて冷水にとる。","野菜と共にポン酢風のたれで和える。"]},
+  {name:"野菜スープ（コンソメ）", tag:"洋食・汁物", time:"15分", main:["cabbage","carrot","onion"],
+    items:[["cabbage",80],["carrot",40],["onion",50],["salt",2]],
+    steps:["野菜を切って煮る。","塩で味を整える。"]},
+  {name:"ポトフ", tag:"洋食・主菜", time:"40分", main:["sausage","potato","carrot"],
+    items:[["sausage",100],["potato",150],["carrot",60],["onion",60],["salt",2]],
+    steps:["具材を大きめに切る。","じっくり煮込む。","塩で味を整える。"]},
+  {name:"ロールキャベツ", tag:"洋食・主菜", time:"35分", main:["cabbage","minced"],
+    items:[["cabbage",200],["minced",150],["onion",50],["tomato",150],["egg",20]],
+    steps:["キャベツを下茹でする。","ひき肉だねを包む。","トマトスープで煮込む。"]},
+  {name:"ミートローフ", tag:"洋食・主菜", time:"40分", main:["minced","egg"],
+    items:[["minced",250],["egg",50],["onion",60],["ketchup",24]],
+    steps:["具材を混ぜて型に詰める。","オーブンで焼く。","ケチャップソースをかける。"]},
+  {name:"えびグラタン", tag:"洋食・主菜", time:"25分", main:["shrimp","milk","cheese"],
+    items:[["shrimp",120],["milk",200],["cheese",40],["flour",15],["butter",15],["onion",40]],
+    steps:["バターで玉ねぎとえびを炒める。","牛乳と小麦粉でホワイトソースを作る。","チーズをのせて焼く。"]},
+  {name:"クラムチャウダー", tag:"洋食・汁物", time:"20分", main:["clam","potato","milk"],
+    items:[["clam",100],["potato",100],["milk",200],["onion",50],["butter",9]],
+    steps:["あさりと野菜を煮る。","牛乳を加えて温める。"]},
+  {name:"かぼちゃのポタージュ", tag:"洋食・汁物", time:"20分", main:["pumpkin","milk"],
+    items:[["pumpkin",200],["milk",200],["onion",40],["butter",9]],
+    steps:["かぼちゃと玉ねぎを煮て柔らかくする。","牛乳を加えてミキサーでなめらかにする。"]},
+  {name:"温野菜サラダ", tag:"洋食・副菜", time:"10分", main:["broccoli","carrot"],
+    items:[["broccoli",100],["carrot",50],["mayo",18]],
+    steps:["野菜を蒸すか茹でる。","マヨネーズを添える。"]},
+  {name:"コーンスープ", tag:"洋食・汁物", time:"15分", main:["corn","milk"],
+    items:[["corn",150],["milk",200],["butter",9],["salt",1]],
+    steps:["コーンと玉ねぎを煮る。","牛乳を加えて温める。塩で味を整える。"]},
+  {name:"筑前煮（がめ煮）", tag:"和食・主菜", time:"30分", main:["chickenthigh","konjac","burdock"],
+    items:[["chickenthigh",150],["konjac",80],["burdock",60],["carrot",50],["soysauce",18],["mirin",18],["sugar",9]],
+    steps:["鶏肉と根菜を炒める。","だし汁と調味料で煮る。","味がしみるまで煮詰める。"]},
+  {name:"アジフライ", tag:"和食・主菜", time:"18分", main:["aji"],
+    items:[["aji",180],["flour",15],["egg",20],["oliveoil",30],["cabbage",60]],
+    steps:["あじに衣をつける。","高温の油で揚げる。","キャベツを添える。"]},
+  {name:"さんまの蒲焼き丼", tag:"和食・主食", time:"18分", main:["sanma","rice"],
+    items:[["rice",200],["sanma",150],["flour",10],["soysauce",15],["mirin",15],["sugar",9]],
+    steps:["さんまに粉をまぶして焼く。","たれを絡めて照りを出す。","ご飯にのせる。"]},
+  {name:"豚の角煮丼", tag:"和食・主食", time:"60分", main:["porkbelly","rice"],
+    items:[["rice",200],["porkbelly",200],["soysauce",24],["sugar",15],["sake",15]],
+    steps:["豚バラを下茹でしてから、しょうゆ・砂糖・酒でじっくり煮込む。","ご飯にのせる。"]},
+  {name:"エビとブロッコリーのアヒージョ風", tag:"スペイン・主菜", time:"12分", main:["shrimp","broccoli"],
+    items:[["shrimp",150],["broccoli",100],["garlic",10],["oliveoil",50],["salt",1]],
+    steps:["オリーブオイルとにんにくを弱火で熱する。","えびとブロッコリーを加えて煮るように加熱する。"]},
+  {name:"きのこの炊き込みご飯", tag:"和食・主食", time:"40分", main:["rice","mushroom"],
+    items:[["rice",300],["mushroom",100],["aburaage",20],["soysauce",18],["mirin",18]],
+    steps:["米ときのこ、調味料を炊飯器に入れて炊く。"]},
+  {name:"鮭の炊き込みご飯", tag:"和食・主食", time:"40分", main:["rice","salmon"],
+    items:[["rice",300],["salmon",120],["carrot",40],["soysauce",18],["mirin",18]],
+    steps:["米と鮭、調味料を炊飯器に入れて炊く。","炊き上がったら鮭をほぐして混ぜる。"]},
+  {name:"かに玉風あんかけ", tag:"中華・主菜", time:"15分", main:["egg","shrimp"],
+    items:[["egg",150],["shrimp",80],["negi",15],["katakuriko",9],["oystersauce",9]],
+    steps:["卵とえびを合わせて焼く。","あんをかける。"]},
+  {name:"えびシュウマイ", tag:"中華・主菜", time:"25分", main:["shrimp","porkmince"],
+    items:[["shrimp",100],["porkmince",100],["flour",30],["negi",10]],
+    steps:["えびとひき肉のたねを作る。","皮で包み蒸す。"]},
+  {name:"回鍋肉うどん", tag:"中華・主食", time:"15分", main:["udon","porkbelly","cabbage"],
+    items:[["udon",220],["porkbelly",100],["cabbage",100],["doubanjiang",9],["tianmianjiang",9]],
+    steps:["豚肉とキャベツを炒める。","豆板醤・甜麺醤で味付けする。","茹でた麺と和える。"]},
+  {name:"サンラータン麺", tag:"中華・主食", time:"15分", main:["udon","tofu","egg"],
+    items:[["udon",220],["tofu",80],["egg",50],["mushroom",30],["katakuriko",9],["soysauce",12]],
+    steps:["酸辣湯のスープを作る。","茹でた麺を加える。"]},
+  {name:"あさりの酒蒸し", tag:"和食・主菜", time:"10分", main:["clam"],
+    items:[["clam",250],["sake",30],["garlic",6]],
+    steps:["あさりを砂抜きする。","酒とにんにくで蒸し煮にする。"]},
+  {name:"あさりのパスタ（ボンゴレ）", tag:"イタリア・主食", time:"15分", main:["pasta","clam"],
+    items:[["pasta",200],["clam",200],["garlic",9],["oliveoil",18],["sake",15]],
+    steps:["あさりをオリーブオイル・にんにくで蒸す。","茹でたパスタと和える。"]},
+  {name:"チキンステーキ", tag:"洋食・主菜", time:"15分", main:["chickenthigh"],
+    items:[["chickenthigh",200],["salt",2],["oliveoil",12],["butter",9]],
+    steps:["鶏肉を皮目からじっくり焼く。","塩・バターで仕上げる。"]},
+  {name:"サーモンムニエル", tag:"洋食・主菜", time:"12分", main:["salmon"],
+    items:[["salmon",150],["flour",10],["butter",12],["salt",1]],
+    steps:["鮭に粉をまぶす。","バターで両面焼く。"]},
+  {name:"ローストビーフ", tag:"洋食・主菜", time:"30分", main:["beef"],
+    items:[["beef",300],["salt",3],["oliveoil",12]],
+    steps:["牛肉の表面を焼き固める。","低温のオーブンでじっくり火を通す。","薄く切る。"]},
+  {name:"タンドリーチキン風", tag:"洋食・主菜", time:"20分（漬け込み時間別）", main:["chickenthigh","yogurt"],
+    items:[["chickenthigh",250],["yogurt",100],["currypowder",12],["garlic",6]],
+    steps:["鶏肉をヨーグルト・カレー粉・にんにくに漬け込む。","焼く。"]},
+  {name:"えびとアボカドのサラダ", tag:"洋食・副菜", time:"8分", main:["shrimp","avocado"],
+    items:[["shrimp",120],["avocado",70],["lettuce",50],["mayo",15]],
+    steps:["えびを茹でる。","アボカドと共にマヨネーズで和える。"]},
+  {name:"チキンカレー", tag:"洋食・主食", time:"30分", main:["chickenthigh","curryroux","rice"],
+    items:[["rice",200],["chickenthigh",150],["onion",80],["carrot",40],["curryroux",24]],
+    steps:["鶏肉と野菜を炒める。","水とカレールウを加えて煮込む。","ご飯にかける。"]},
+  {name:"ポークカレー", tag:"洋食・主食", time:"35分", main:["porkbelly","curryroux","rice"],
+    items:[["rice",200],["porkbelly",130],["potato",100],["carrot",40],["curryroux",24]],
+    steps:["豚肉と野菜を炒める。","水とカレールウを加えて煮込む。","ご飯にかける。"]},
+  {name:"シーフードカレー", tag:"洋食・主食", time:"25分", main:["shrimp","curryroux","rice"],
+    items:[["rice",200],["shrimp",100],["squid",80],["onion",60],["curryroux",24]],
+    steps:["魚介と玉ねぎを炒める。","水とカレールウを加えて煮込む。","ご飯にかける。"]},
+];
+
+/* =====================================================
+   一日の献立テンプレート（各食に必ず野菜・果物を含む）
+   ===================================================== */
+const MEAL_TEMPLATES = {
+  breakfast:[
+    {name:"納豆ご飯セット", items:[["rice",150],["natto",45],["egg",50],["spinach",70],["soysauce",5]],
+      steps:["ほうれん草を茹でておひたしにする。","納豆をよく混ぜ、卵を割り入れる。","ご飯にのせて食べる。"]},
+    {name:"トースト・ヨーグルト・バナナ・いちご", items:[["bread",60],["yogurt",150],["banana",100],["strawberry",60]],
+      steps:["パンをトーストする。","ヨーグルトにバナナといちごを添える。"]},
+    {name:"鮭と野菜の和定食", items:[["rice",150],["salmon",70],["tofu",50],["komatsuna",60],["miso",15]],
+      steps:["鮭を焼く。","小松菜のおひたしを作る。","豆腐の味噌汁を用意する。"]},
+    {name:"豆乳・トースト・キウイ", items:[["soymilk",200],["bread",60],["kiwi",80]],
+      steps:["パンをトーストする。","豆乳を温めてもよい。","キウイを添える。"]},
+    {name:"ご飯・目玉焼き・ゆでブロッコリー・みかん", items:[["rice",150],["egg",50],["broccoli",80],["orange",100]],
+      steps:["卵を目玉焼きにする。","ブロッコリーを茹でる。","ご飯と一緒に盛り付ける。"]},
+    {name:"オートミールとフルーツ", items:[["oatmeal",50],["milk",150],["banana",100],["almond",10]],
+      steps:["オートミールに牛乳を注ぐ。","電子レンジで加熱する。","バナナとアーモンドをのせる。"]},
+    {name:"だし巻き卵と味噌汁の和定食", items:[["rice",150],["egg",100],["tofu",50],["miso",15],["daikon",50]],
+      steps:["だし巻き卵を焼く。","豆腐の味噌汁を作る。","ご飯と共に盛り付ける。"]},
+    {name:"ベーグルサンドとヨーグルト", items:[["bagel",90],["creamcheese",20],["yogurt",100],["kiwi",80]],
+      steps:["ベーグルを半分に切りクリームチーズを塗る。","ヨーグルトにキウイを添える。"]},
+    {name:"ホットケーキとフルーツ", items:[["hotcake",80],["honey",10],["banana",100],["milk",150]],
+      steps:["ホットケーキを焼く（または温める）。","はちみつとバナナを添える。","牛乳を添える。"]},
+  ],
+  lunch:[
+    {name:"鶏むねうどんと野菜", items:[["udon",250],["chickenbreast",100],["spinach",50],["carrot",40],["soysauce",18]],
+      steps:["うどんを茹でる。","鶏肉を茹でて割く。","野菜と共につゆに入れる。"]},
+    {name:"ミートパスタとサラダ", items:[["pasta",200],["minced",80],["tomato",100],["cucumber",50],["oliveoil",9]],
+      steps:["パスタを茹でる。","ひき肉とトマトでソースを作る。","サラダを添える。"]},
+    {name:"豚ロース定食と野菜炒め", items:[["rice",180],["porkloin",100],["cabbage",80],["paprika",40],["soysauce",12]],
+      steps:["豚肉を焼く。","キャベツとパプリカを炒める。","ご飯と共に盛り付ける。"]},
+    {name:"さば定食と根菜きんぴら", items:[["rice",180],["saba",100],["carrot",50],["burdock",50],["soysauce",12]],
+      steps:["さばを焼く。","にんじんとごぼうをきんぴらにする。","ご飯と共に盛り付ける。"]},
+    {name:"えび定食とブロッコリー", items:[["rice",180],["shrimp",100],["broccoli",80],["tomato",60]],
+      steps:["えびを炒める。","ブロッコリーを茹でる。","ご飯と共に盛り付ける。"]},
+    {name:"ガパオライス（タイ式）", items:[["rice",180],["minced",100],["pepper",60],["basil",10],["namplaa",10],["egg",50]],
+      steps:["ひき肉とパプリカを炒める。","ナンプラーで味付けしバジルを加える。","ご飯にのせ、目玉焼きをのせる。"]},
+    {name:"本格ビビンバ（韓国式）と野菜たっぷりナムル", url:"https://www.maangchi.com/recipe/bibimbap", urlLabel:"Maangchi.com",
+      items:[["rice",200],["beef",90],["spinach",70],["carrot",50],["beansprout",50],["egg",50],["gochujang",15],["sesameoil",9]],
+      steps:["牛肉を焼き、ほうれん草・にんじん・もやしはそれぞれ別にナムル風に和える。","器にご飯を盛り、具材を彩りよく並べて卵をのせる。","コチュジャンを添え、よく混ぜてから食べる。"]},
+    {name:"スパゲッティ・カルボナーラ（ローマ式）とサラダ", url:"https://blog.giallozafferano.it/unsecondoincucina/ricetta-pasta-alla-carbonara-ricetta-originale/", urlLabel:"GialloZafferano",
+      items:[["pasta",200],["bacon",70],["egg",120],["parmesan",30],["lettuce",50],["tomato",50]],
+      steps:["ベーコンをカリカリに焼く。","卵とチーズを混ぜてクリーム状にする（生クリームは使わない）。","火を止めてパスタと和え、余熱でとろりと仕上げる。","サラダを添える。"]},
+    {name:"回鍋肉定食（四川式）", items:[["rice",180],["porkbelly",130],["cabbage",120],["pepper",30],["doubanjiang",9],["tianmianjiang",9]],
+      steps:["豚バラを下茹でしてから薄切りにする。","にんにくと豆板醤を炒め、豚肉を戻し入れる。","キャベツ・ピーマンと甜麺醤で炒め合わせ、ご飯と共に盛り付ける。"]},
+    {name:"牛丼と味噌汁", items:[["rice",220],["beef",120],["onion",80],["soysauce",18],["mirin",18],["sugar",9],["miso",12]],
+      steps:["牛肉と玉ねぎをしょうゆ・みりん・砂糖で煮る。","ご飯にのせる。","味噌汁を添える。"]},
+    {name:"親子丼と小鉢野菜", items:[["rice",200],["chickenthigh",100],["egg",100],["onion",60],["soysauce",15],["mirin",15],["spinach",50]],
+      steps:["だし・しょうゆ・みりんで鶏肉と玉ねぎを煮て卵でとじる。","ご飯にのせる。","ほうれん草のおひたしを添える。"]},
+    {name:"パッタイ（タイ風焼きビーフン）", items:[["pho",200],["shrimp",100],["egg",50],["beansprout",60],["namplaa",15],["lime",10]],
+      steps:["フォーを戻す。","えびと卵を炒め、フォーともやしを加える。","ナンプラーとライムで味を整える。"]},
+    {name:"カオマンガイ（タイ風鶏飯）", items:[["rice",200],["chickenbreast",150],["garlic",6],["namplaa",12],["cucumber",50]],
+      steps:["鶏肉のゆで汁で米を炊く。","鶏肉は蒸すか茹でて薄切りにする。","きゅうりを添え、ナンプラーだれをかける。"]},
+    {name:"サムギョプサル（韓国式焼き肉）", items:[["porkbelly",200],["lettuce",80],["garlic",8],["gochujang",10],["rice",150]],
+      steps:["豚バラ肉を厚めに切って焼く。","レタスとにんにくを添える。","コチュジャンをつけてレタスで巻いて食べる。"]},
+  ],
+  dinner:[
+    {name:"鶏もも野菜炒め定食", items:[["rice",150],["chickenthigh",120],["cabbage",80],["carrot",40],["pepper",30],["soysauce",12]],
+      steps:["鶏肉を焼く。","野菜を炒め合わせる。","ご飯と共に盛り付ける。"]},
+    {name:"牛肉と玉ねぎ・かぼちゃ定食", items:[["rice",150],["beef",100],["onion",60],["pumpkin",80],["soysauce",12]],
+      steps:["牛肉と玉ねぎを炒める。","かぼちゃを別に煮る。","ご飯と共に盛り付ける。"]},
+    {name:"豆腐と青菜の定食", items:[["rice",150],["tofu",150],["spinach",80],["daikon",50],["soysauce",6]],
+      steps:["豆腐を温めるか冷奴にする。","青菜と大根おろしを添える。","ご飯と共に盛り付ける。"]},
+    {name:"豚バラいも煮とアスパラ定食", items:[["rice",150],["sweetpotato",100],["porkbelly",80],["asparagus",50],["soysauce",12]],
+      steps:["豚バラといも類を炒め煮する。","アスパラをさっと茹でる。","ご飯と共に盛り付ける。"]},
+    {name:"鮭とブロッコリー・トマト定食", items:[["rice",120],["salmon",100],["broccoli",80],["tomato",70]],
+      steps:["鮭を焼く。","ブロッコリーを茹でる。","ご飯と共に盛り付ける。"]},
+    {name:"本格麻婆豆腐（四川式）定食", url:"https://m.xiachufang.com/recipe/102188917/", urlLabel:"下厨房",
+      items:[["rice",180],["tofu",250],["minced",100],["doubanjiang",12],["tianmianjiang",6],["negi",15],["garlic",6],["sesameoil",6]],
+      steps:["豆腐は熱湯で霜降りにしておく。","にんにく・ねぎを油で炒め、豆板醤と甜麺醤を加えて香りが立つまで炒める。","ひき肉を炒め合わせ、豆腐を加えて優しく煮て、水溶き片栗粉でとろみをつける。","ご飯と共に盛り付ける。"]},
+    {name:"プルコギ（韓国式焼き肉）定食", items:[["rice",150],["beef",150],["onion",80],["carrot",40],["soysauce",18],["sugar",9],["sesameoil",9]],
+      steps:["牛肉をしょうゆ・砂糖・ごま油・にんにくのタレに漬け込む。","玉ねぎ・にんじんと共に強火で炒める。","ご飯と共に盛り付ける。"]},
+    {name:"豆腐チゲ風定食", items:[["rice",150],["tofu",100],["kimchi",80],["porkbelly",60],["gochujang",6]],
+      steps:["豚肉とキムチを炒める。","豆腐とだし汁を加えて煮る。","ご飯と共に盛り付ける。"]},
+    {name:"肉じゃがと副菜の和定食", items:[["rice",150],["potato",180],["beef",90],["onion",70],["carrot",40],["soysauce",18],["mirin",18]],
+      steps:["牛肉と野菜を炒め、だしと調味料で煮る。","ご飯と共に盛り付ける。"]},
+    {name:"筑前煮と豚汁の和定食", items:[["rice",150],["chickenthigh",100],["burdock",60],["carrot",40],["konjac",50],["porkbelly",40],["miso",15]],
+      steps:["鶏肉と根菜を炒め煮する（筑前煮）。","別鍋で豚汁を作る。","ご飯と共に盛り付ける。"]},
+    {name:"ぶり大根の和定食", items:[["rice",150],["yellowtail",130],["daikon",200],["soysauce",18],["mirin",18],["sugar",9]],
+      steps:["ぶりに熱湯をかけて臭みを取る。","大根と共にことこと煮る。","ご飯と共に盛り付ける。"]},
+    {name:"ヤンニョムチキン定食（韓国式）", items:[["rice",150],["chickenthigh",200],["gochujang",15],["honey",10],["soysauce",9],["cabbage",50]],
+      steps:["鶏肉を揚げ焼きにする。","コチュジャン・はちみつ・しょうゆのたれを絡める。","キャベツと共にご飯に添える。"]},
+    {name:"生春巻きとフォーのベトナム定食", items:[["pho",200],["shrimp",100],["lettuce",60],["cucumber",50],["namplaa",15]],
+      steps:["フォーをスープで温める。","えびと野菜で生春巻きを巻く。","ナンプラーだれを添える。"]},
+    {name:"タイ風グリーンカレー定食", items:[["chickenthigh",150],["coconutmilk",150],["eggplant",60],["rice",180],["namplaa",10]],
+      steps:["鶏肉となすを炒める。","ココナッツミルクとカレーペーストを加えて煮込む。","ご飯と共に盛り付ける。"]},
+  ]
+};
+
+/* =====================================================
+   栄養価目標
+   出典：厚生労働省「日本人の食事摂取基準（2025年版）」の推奨量・目安量・目標量を
+   18〜74歳の代表値として簡略化したもの。WHOの基準ではありません。
+   2020年版からの主な変更：ビタミンDの目安量 8.5μg→9.0μgに増量、ビタミンKの目安量
+   （150μg、男女共通）が新たに追加。カルシウムのみ年齢で変わる。個人差や治療中の
+   疾患がある場合の値ではないため、あくまで目安としてご利用ください。
+   野菜350g・果物200gは、厚生労働省「健康日本21」が示す1日あたりの摂取目標です。
+   ===================================================== */
+const MICRO_TARGET = {
+  male:{fe:7.5,va:900,b1:1.4,b2:1.6,vc:100,vd:9.0,saltMax:7.5},
+  female:{fe:10.5,va:700,b1:1.1,b2:1.2,vc:100,vd:9.0,saltMax:6.5},
+};
+const VEG_TARGET = 350; // g/日（健康日本21）
+const FRUIT_TARGET = 200; // g/日（健康日本21）
+function calciumTarget(gender, age){
+  if(gender==="male"){
+    if(age<30) return 800;
+    if(age<75) return 750;
+    return 700;
+  } else {
+    if(age<75) return 650;
+    return 600;
+  }
+}
+const ACTIVITY_FACTOR = {none:1.2, light:1.375, moderate:1.55, heavy:1.725, veryheavy:1.9};
+const PROTEIN_PER_KG = {none:0.9, light:1.0, moderate:1.2, heavy:1.6, veryheavy:1.8};
+
+/* 参考として表示するのみで、不足判定には使わない簡易推定値（食品グループの代表値からの概算） */
+const EXTRA_PROFILE = {
+  "主食":{k:90,mg:22,zn:0.7,b6:0.08,b12:0,folate:12,e:0.3,vk:2},
+  "肉":{k:320,mg:24,zn:1.8,b6:0.32,b12:0.5,folate:6,e:0.3,vk:3},
+  "魚介":{k:350,mg:32,zn:1.0,b6:0.35,b12:3.5,folate:10,e:1.6,vk:2},
+  "卵":{k:130,mg:11,zn:1.1,b6:0.09,b12:0.9,folate:43,e:1.0,vk:5},
+  "大豆製品":{k:250,mg:55,zn:1.0,b6:0.1,b12:0,folate:35,e:0.8,vk:35},
+  "乳製品":{k:150,mg:13,zn:0.4,b6:0.03,b12:0.3,folate:5,e:0.1,vk:2},
+  "野菜":{k:280,mg:22,zn:0.3,b6:0.15,b12:0,folate:70,e:0.8,vk:120},
+  "果物":{k:170,mg:12,zn:0.1,b6:0.08,b12:0,folate:22,e:0.3,vk:5},
+  "調味料":{k:60,mg:15,zn:0.2,b6:0.02,b12:0,folate:3,e:0.5,vk:15},
+  "おやつ":{k:80,mg:15,zn:0.3,b6:0.03,b12:0.1,folate:5,e:0.5,vk:3},
+  "その他":{k:150,mg:60,zn:1.0,b6:0.1,b12:0,folate:10,e:5.0,vk:5},
+};
+// ビタミンKが特に多いことで知られる代表的な食品は個別に上書きする（それ以外は食品群の平均値を使用）
+const VK_OVERRIDE = { natto:600, spinach:320, komatsuna:210, broccoli:190, cabbage:78, hakusai:59, lettuce:29 };
+function estimateExtra(foodKey){
+  const food = FOODS[foodKey];
+  const base = EXTRA_PROFILE[food.cat] || EXTRA_PROFILE["調味料"];
+  const eBoost = food.f>15 ? food.f*0.05 : 0;
+  const vk = VK_OVERRIDE[foodKey] != null ? VK_OVERRIDE[foodKey] : base.vk;
+  return {k:base.k, mg:base.mg, zn:base.zn, b6:base.b6, b12:base.b12, folate:base.folate, e:+(base.e+eBoost).toFixed(1), vk};
+}
+const EXTRA_TARGET = {
+  male:{k:2500,mg:370,zn:11,b6:1.4,b12:2.4,folate:240,e:6.0,vk:150},
+  female:{k:2000,mg:290,zn:8,b6:1.1,b12:2.4,folate:240,e:5.0,vk:150},
+};
+
+let currentTarget = null; // computed nutrition targets
+
+/* ---------- storage ---------- */
+const STORE_KEY = "nutriNotebookData_v1";
+function loadStore(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveStore(data){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); return true; }catch(e){ return false; }
+}
+let DATA = Object.assign({profile:null, weightLog:[], mealLog:{}, pantry:{}}, loadStore());
+
+let toastTimer=null;
+function showToast(msg){
+  const t = document.getElementById("saveToast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function persist(){ saveStore(DATA); }
+
+/* ---------- tabs ---------- */
+document.getElementById("tabs").addEventListener("click",(e)=>{
+  const btn = e.target.closest("button[data-tab]");
+  if(!btn) return;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("main .panel").forEach(p=>p.hidden=true);
+  document.getElementById("tab-"+btn.dataset.tab).hidden=false;
+  if(btn.dataset.tab==="menu") renderMenu();
+  if(btn.dataset.tab==="pantry") renderPantryResult();
+  if(btn.dataset.tab==="body") renderBody();
+  if(btn.dataset.tab==="log") renderLog();
+});
+
+/* =====================================================
+   PROFILE / TARGET CALCULATION
+   ===================================================== */
+function calcTarget(){
+  const gender = document.getElementById("pf-gender").value;
+  const age = Number(document.getElementById("pf-age").value)||30;
+  const height = Number(document.getElementById("pf-height").value)||165;
+  const weight = Number(document.getElementById("pf-weight").value)||60;
+  const activity = document.getElementById("pf-activity").value;
+  const goal = document.getElementById("pf-goal").value;
+
+  let bmr = gender==="male"
+    ? 10*weight + 6.25*height - 5*age + 5
+    : 10*weight + 6.25*height - 5*age - 161;
+
+  let tdee = bmr * ACTIVITY_FACTOR[activity];
+  if(goal==="lose") tdee -= 350;
+  if(goal==="gain") tdee += 350;
+  tdee = Math.max(tdee, 1200);
+
+  const proteinG = weight * PROTEIN_PER_KG[activity] * (goal==="gain"?1.15:1);
+  const fatKcal = tdee * 0.25;
+  const fatG = fatKcal/9;
+  const proteinKcal = proteinG*4;
+  const carbKcal = Math.max(tdee - fatKcal - proteinKcal, 0);
+  const carbG = carbKcal/4;
+
+  const micro = MICRO_TARGET[gender];
+  const extra = EXTRA_TARGET[gender];
+
+  currentTarget = {
+    gender, age, height, weight, activity, goal,
+    kcal: Math.round(tdee),
+    protein: Math.round(proteinG),
+    fat: Math.round(fatG),
+    carb: Math.round(carbG),
+    fiber: gender==="male"?21:18,
+    ca: calciumTarget(gender, age), fe: micro.fe, va: micro.va, b1: micro.b1, b2: micro.b2, vc: micro.vc, vd: micro.vd, saltMax: micro.saltMax,
+    k: extra.k, mg: extra.mg, zn: extra.zn, b6: extra.b6, b12: extra.b12, folate: extra.folate, e: extra.e, vk: extra.vk,
+    vegGoal: VEG_TARGET, fruitGoal: FRUIT_TARGET,
+  };
+
+  DATA.profile = currentTarget;
+  persist();
+  showToast("保存しました");
+  renderProfileResult();
+}
+
+function ringSVG(p,f,c){
+  const total = p+f+c || 1;
+  const pPct = p/total, fPct = f/total, cPct = c/total;
+  const R=52, C=2*Math.PI*R;
+  const seg = (pct)=> `${(pct*C).toFixed(1)} ${C.toFixed(1)}`;
+  let offset=0;
+  const dashArrays=[];
+  [["#3C5170",pPct],["#B8923C",fPct],["#A8433A",cPct]].forEach(([color,pct])=>{
+    dashArrays.push({color, dasharray:seg(pct), offset});
+    offset -= pct*C;
+  });
+  const circles = dashArrays.map(d=>`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${d.dasharray}" stroke-dashoffset="${d.offset}" transform="rotate(-90 60 60)" stroke-linecap="butt"/>`).join("");
+  return `<svg width="120" height="120" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#E4E6D8" stroke-width="14"/>
+    ${circles}
+  </svg>`;
+}
+
+function renderProfileResult(){
+  const t = currentTarget;
+  if(!t){ document.getElementById("profileResult").innerHTML=""; return; }
+  const pKcal=t.protein*4, fKcal=t.fat*9, cKcal=t.carb*4;
+  const html = `
+    <div class="divider"></div>
+    <h2 class="sec-title">今日の目標栄養量</h2>
+    <p class="sec-desc">推定消費エネルギー ${t.kcal} kcal を基準に算出しています。食品表示で義務付けられている5項目（熱量・たんぱく質・脂質・炭水化物・食塩相当量）を含む主要な栄養素を表示しています。</p>
+    <div class="ring-wrap">
+      ${ringSVG(pKcal,fKcal,cKcal)}
+      <div class="ring-legend">
+        <div><span class="dot" style="background:#3C5170"></span>たんぱく質 ${t.protein} g（${pKcal}kcal）</div>
+        <div><span class="dot" style="background:#B8923C"></span>脂質 ${t.fat} g（${fKcal}kcal）</div>
+        <div><span class="dot" style="background:#A8433A"></span>炭水化物 ${t.carb} g（${cKcal}kcal）</div>
+      </div>
+    </div>
+    <table class="nutri">
+      <tr><th>栄養素</th><th>目標量</th></tr>
+      <tr><td>エネルギー</td><td>${t.kcal} kcal</td></tr>
+      <tr><td>たんぱく質</td><td>${t.protein} g</td></tr>
+      <tr><td>脂質</td><td>${t.fat} g</td></tr>
+      <tr><td>炭水化物</td><td>${t.carb} g</td></tr>
+      <tr><td>食物繊維</td><td>${t.fiber} g以上</td></tr>
+      <tr><td>食塩相当量</td><td>${t.saltMax} g未満</td></tr>
+      <tr><td>カルシウム</td><td>${t.ca} mg</td></tr>
+      <tr><td>鉄</td><td>${t.fe} mg</td></tr>
+      <tr><td>ビタミンA</td><td>${t.va} μg</td></tr>
+      <tr><td>ビタミンB1</td><td>${t.b1} mg</td></tr>
+      <tr><td>ビタミンB2</td><td>${t.b2} mg</td></tr>
+      <tr><td>ビタミンC</td><td>${t.vc} mg</td></tr>
+      <tr><td>ビタミンD</td><td>${t.vd} μg</td></tr>
+      <tr><td>野菜</td><td>${t.vegGoal} g以上</td></tr>
+      <tr><td>果物</td><td>${t.fruitGoal} g</td></tr>
+    </table>
+    <p class="nutri-sub">参考：その他の栄養素（食品グループの平均値からの簡易推定・精度は主要項目より低め）</p>
+    <table class="nutri compact">
+      <tr><th>栄養素</th><th>目標量</th></tr>
+      <tr><td>カリウム</td><td>${t.k} mg</td></tr>
+      <tr><td>マグネシウム</td><td>${t.mg} mg</td></tr>
+      <tr><td>亜鉛</td><td>${t.zn} mg</td></tr>
+      <tr><td>ビタミンB6</td><td>${t.b6} mg</td></tr>
+      <tr><td>ビタミンB12</td><td>${t.b12} μg</td></tr>
+      <tr><td>葉酸</td><td>${t.folate} μg</td></tr>
+      <tr><td>ビタミンE</td><td>${t.e} mg</td></tr>
+      <tr><td>ビタミンK</td><td>${t.vk} μg</td></tr>
+    </table>
+    <div class="note">エネルギー・PFCは身長・体重・年齢・運動量から算出した推定値、ビタミン・ミネラルは厚生労働省「日本人の食事摂取基準（2025年版）」の推奨量・目安量をもとにした簡略値です（WHOの基準ではありません）。野菜・果物の目標量は厚生労働省「健康日本21」の指標です。年齢区分などは簡略化しているため、あくまで目安としてご利用ください。妊娠中や持病がある場合は医師・管理栄養士にご相談ください。</div>
+  `;
+  document.getElementById("profileResult").innerHTML = html;
+}
+document.getElementById("calcBtn").addEventListener("click", calcTarget);
+
+/* =====================================================
+   共通：食品リストから栄養素を合計する
+   ===================================================== */
+function sumItems(items){
+  const total = {kcal:0,p:0,f:0,c:0,fiber:0,ca:0,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0};
+  items.forEach(([key,grams])=>{
+    const f = FOODS[key];
+    if(!f) return;
+    const ratio = grams/100;
+    Object.keys(total).forEach(k=>{ total[k]+= (f[k]||0)*ratio; });
+  });
+  return total;
+}
+// 指定した食品グループ（"野菜" "果物" など）の合計グラム数を計算する
+function categoryGrams(items, cat){
+  let g = 0;
+  items.forEach(([key,grams])=>{
+    const f = FOODS[key];
+    if(f && f.cat===cat) g += grams;
+  });
+  return g;
+}
+// 野菜350g・果物200gの達成度をバー表示し、不足していれば注意書きを添える
+function vegFruitHTML(items){
+  const vegG = categoryGrams(items, "野菜");
+  const fruitG = categoryGrams(items, "果物");
+  const vegPct = Math.min((vegG/VEG_TARGET)*100, 140);
+  const fruitPct = Math.min((fruitG/FRUIT_TARGET)*100, 140);
+  let html = `<div class="bar-row">
+      <div class="bar-label"><span>野菜（目標350g以上）</span><span>${vegG.toFixed(0)} / ${VEG_TARGET} g</span></div>
+      <div class="bar-track"><div class="bar-fill ${vegG<VEG_TARGET?'low':'ok'}" style="width:${Math.min(vegPct,100)}%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span>果物（目標200g）</span><span>${fruitG.toFixed(0)} / ${FRUIT_TARGET} g</span></div>
+      <div class="bar-track"><div class="bar-fill ${fruitG<FRUIT_TARGET?'low':'ok'}" style="width:${Math.min(fruitPct,100)}%"></div></div>
+    </div>`;
+  if(vegG < VEG_TARGET || fruitG < FRUIT_TARGET){
+    const parts = [];
+    if(vegG < VEG_TARGET) parts.push(`野菜があと約${Math.round(VEG_TARGET-vegG)}g`);
+    if(fruitG < FRUIT_TARGET) parts.push(`果物があと約${Math.round(FRUIT_TARGET-fruitG)}g`);
+    html += `<div class="deficit-item"><b>野菜・果物が不足しています。</b> ${parts.join("、")}足りません。</div>`;
+  }
+  return html;
+}
+function nutritionFactsHTML(sumObj, title){
+  return `
+    <table class="nutri compact">
+      ${title?`<caption>${title}</caption>`:""}
+      <tr><th>熱量</th><td>${Math.round(sumObj.kcal)} kcal</td><th>たんぱく質</th><td>${sumObj.p.toFixed(1)} g</td></tr>
+      <tr><th>脂質</th><td>${sumObj.f.toFixed(1)} g</td><th>炭水化物</th><td>${sumObj.c.toFixed(1)} g</td></tr>
+      <tr><th>食物繊維</th><td>${sumObj.fiber.toFixed(1)} g</td><th>食塩相当量</th><td>${sumObj.salt.toFixed(1)} g</td></tr>
+      <tr><th>カルシウム</th><td>${sumObj.ca.toFixed(0)} mg</td><th>鉄</th><td>${sumObj.fe.toFixed(1)} mg</td></tr>
+      <tr><th>ビタミンA</th><td>${sumObj.va.toFixed(0)} μg</td><th>ビタミンB1</th><td>${sumObj.b1.toFixed(2)} mg</td></tr>
+      <tr><th>ビタミンB2</th><td>${sumObj.b2.toFixed(2)} mg</td><th>ビタミンC</th><td>${sumObj.vc.toFixed(0)} mg</td></tr>
+      <tr><th>ビタミンD</th><td>${sumObj.vd.toFixed(1)} μg</td><th></th><td></td></tr>
+    </table>`;
+}
+
+/* =====================================================
+   共通：不足栄養素の提示（食事記録・今日の献立で共用）
+   ===================================================== */
+const NUTRI_LABEL = {protein:"たんぱく質",fat:"脂質",carb:"炭水化物",fiber:"食物繊維",ca:"カルシウム",fe:"鉄",va:"ビタミンA",b1:"ビタミンB1",b2:"ビタミンB2",vc:"ビタミンC",vd:"ビタミンD"};
+const NUTRI_UNIT = {protein:"g",fat:"g",carb:"g",fiber:"g",ca:"mg",fe:"mg",va:"μg",b1:"mg",b2:"mg",vc:"mg",vd:"μg"};
+const NUTRI_FIELD = {protein:"p",fat:"f",carb:"c",fiber:"fiber",ca:"ca",fe:"fe",va:"va",b1:"b1",b2:"b2",vc:"vc",vd:"vd"};
+const NUTRIENT_SOURCES = {
+  protein:["chickenbreast","tofu","egg","natto"],
+  fat:["avocado","oliveoil","almond"],
+  carb:["rice","sweetpotato"],
+  fiber:["sweetpotato","broccoli","natto"],
+  ca:["milk","cheese","tofu"],
+  fe:["beef","spinach","natto"],
+  va:["carrot","spinach"],
+  b1:["porkloin","brownrice"],
+  b2:["natto","milk","saba"],
+  vc:["pepper","broccoli","orange"],
+  vd:["salmon","saba"],
+};
+
+// sumObj: sumItems()の戻り値, target: currentTarget。不足している栄養素と、補うための食品・目安量のHTMLを返す共通関数。
+function buildNutrientGapHTML(sumObj, target, headingText){
+  const rows = Object.keys(NUTRI_LABEL).map(label=>[label, NUTRI_FIELD[label], target[label]]);
+  const deficits = [];
+  rows.forEach(([label,skey,tgt])=>{
+    const val = sumObj[skey];
+    const pct = tgt>0 ? (val/tgt)*100 : 100;
+    if(pct<80) deficits.push({label, skey, remain: tgt-val, unit:NUTRI_UNIT[label]});
+  });
+  if(deficits.length===0) return "";
+  let html = `<div class="divider"></div><h2 class="sec-title">${headingText}</h2>`;
+  deficits.forEach(d=>{
+    // 不足分を補える食品源を、実際にプラスの含有量を持つものから探す（0gしか補えない候補は除外）
+    const candidates = (NUTRIENT_SOURCES[d.label]||[]).filter(k => FOODS[k] && (FOODS[k][d.skey]||0) > 0);
+    if(candidates.length===0) return;
+    const sourceKey = candidates[0];
+    const food = FOODS[sourceKey];
+    const perGram = food[d.skey]/100;
+    let grams = d.remain/perGram;
+    grams = Math.min(Math.max(Math.round(grams/5)*5,5), 300);
+    const gained = (perGram*grams).toFixed(1);
+    const unitNote = food.unit ? `（目安：${food.unit}）` : "";
+    html += `<div class="deficit-item"><b>${NUTRI_LABEL[d.label]}</b> があと約 ${d.remain.toFixed(1)}${d.unit} 不足しています。
+      目安として <b>${food.name} ${grams}g</b>${unitNote} を追加すると、約 ${gained}${d.unit} 補えます。</div>`;
+  });
+  return html;
+}
+
+/* =====================================================
+   MENU (今日のおすすめ献立)
+   ===================================================== */
+// 直近に出した献立を覚えておき、次回はなるべく被らないようにする（同じ料理ばかり出るのを防ぐ）
+let menuHistory = {breakfast:[], lunch:[], dinner:[]};
+
+// レシピの参考リンク：個別に確認済みのURLがあればそれを使い、なければ検索リンクを生成する
+function recipeLink(name){
+  return "https://www.google.com/search?q=" + encodeURIComponent(name + " レシピ 作り方");
+}
+
+// 直近N日間の食事記録から、慢性的に不足しがちな栄養素を洗い出す
+function getRecentDeficiencies(days){
+  const t = currentTarget || DATA.profile;
+  if(!t) return [];
+  const dates = Object.keys(DATA.mealLog).filter(d=>(DATA.mealLog[d]||[]).length>0).sort().reverse().slice(0, days||7);
+  if(dates.length<2) return []; // データが少なすぎる時は判定しない
+  const totals = {};
+  const rows = Object.keys(NUTRI_LABEL).map(label=>[label, NUTRI_FIELD[label]]);
+  rows.forEach(([label])=> totals[label]=0);
+  dates.forEach(day=>{
+    let items = [];
+    (DATA.mealLog[day]||[]).forEach(e=>{ items = items.concat(entryItems(e)); });
+    const s = sumItems(items);
+    rows.forEach(([label,skey])=>{ totals[label] += s[skey]; });
+  });
+  const deficient = [];
+  rows.forEach(([label,skey])=>{
+    const avg = totals[label]/dates.length;
+    const tgt = t[label];
+    if(tgt>0 && avg/tgt < 0.8) deficient.push(label);
+  });
+  return deficient;
+}
+
+// 1つの献立候補（1食分）を採点する。低いほど良い。
+function scoreTemplate(tpl, slotTargetKcal, t, boostLabels){
+  const s = sumItems(tpl.items);
+  let score = Math.abs(s.kcal - slotTargetKcal) / slotTargetKcal;
+  const rows = Object.keys(NUTRI_LABEL).map(label=>[label, NUTRI_FIELD[label]]);
+  rows.forEach(([label,skey])=>{
+    const tgt = t[label];
+    if(tgt>0){
+      const share = s[skey] / (tgt/3); // 1食で1日の1/3を賄えているかの目安
+      const weight = boostLabels.includes(label) ? 1.2 : 0.35;
+      if(share<1) score += (1-share)*weight;
+    }
+  });
+  if(t.saltMax>0 && s.salt > t.saltMax/3) score += (s.salt - t.saltMax/3)/t.saltMax;
+  // 野菜350g・果物200g（1食あたりは1/3を目安）に近づける
+  const vegShare = categoryGrams(tpl.items,"野菜") / (VEG_TARGET/3);
+  const fruitShare = categoryGrams(tpl.items,"果物") / (FRUIT_TARGET/3);
+  if(vegShare<1) score += (1-vegShare)*0.5;
+  if(fruitShare<1) score += (1-fruitShare)*0.25;
+  return score;
+}
+
+function pickForSlot(list, slotTargetKcal, t, boostLabels, history){
+  const scored = list.map(tpl=>({tpl, score:scoreTemplate(tpl, slotTargetKcal, t, boostLabels)}));
+  scored.sort((a,b)=>a.score-b.score);
+  // 上位6割程度を「十分に良い候補」とし、直近使ったものは除いてランダムに選ぶ
+  const goodCount = Math.max(3, Math.ceil(scored.length*0.6));
+  let pool = scored.slice(0, goodCount).filter(x=>!history.includes(x.tpl.name));
+  if(pool.length===0) pool = scored.slice(0, goodCount);
+  const pick = pool[Math.floor(Math.random()*pool.length)].tpl;
+  history.push(pick.name);
+  if(history.length>4) history.shift();
+  return pick;
+}
+
+function renderMenu(){
+  const el = document.getElementById("menuResult");
+  if(!currentTarget && !DATA.profile){
+    el.innerHTML = `<div class="empty">先に「プロフィール」タブで今日の目標を計算してください。</div>`;
+    return;
+  }
+  const t = currentTarget || DATA.profile;
+  const boostLabels = getRecentDeficiencies(7);
+
+  const chosenB = pickForSlot(MEAL_TEMPLATES.breakfast, t.kcal*0.3, t, boostLabels, menuHistory.breakfast);
+  const chosenL = pickForSlot(MEAL_TEMPLATES.lunch, t.kcal*0.4, t, boostLabels, menuHistory.lunch);
+  const chosenD = pickForSlot(MEAL_TEMPLATES.dinner, t.kcal*0.3, t, boostLabels, menuHistory.dinner);
+  const daySum = sumItems([...chosenB.items, ...chosenL.items, ...chosenD.items]);
+
+  const labels={breakfast:"朝食",lunch:"昼食",dinner:"夕食"};
+  const tplMap = {breakfast:chosenB, lunch:chosenL, dinner:chosenD};
+  let html="";
+  if(boostLabels.length>0){
+    html += `<div class="note">直近の食事記録では ${boostLabels.map(l=>NUTRI_LABEL[l]).join("・")} が不足気味だったため、これらを多く含む献立を優先的に選んでいます。</div>`;
+  }
+  ["breakfast","lunch","dinner"].forEach(slot=>{
+    const tpl = tplMap[slot];
+    const s = sumItems(tpl.items);
+    const itemsText = tpl.items.map(([k,g])=>{
+      const f = FOODS[k];
+      return `<li>${f.name} ${g}g${f.unit?`（${f.unit}）`:""}</li>`;
+    }).join("");
+    const link = tpl.url || recipeLink(tpl.name);
+    const linkLabel = tpl.url ? (tpl.urlLabel||"外部サイト") : "レシピを検索";
+    html += `<div class="meal-slot">
+      <h4>${labels[slot]}｜${tpl.name}</h4>
+      <ul class="items-list">${itemsText}</ul>
+      <div class="stats">${Math.round(s.kcal)} kcal ／ P ${s.p.toFixed(1)}g ・ F ${s.f.toFixed(1)}g ・ C ${s.c.toFixed(1)}g ・ 食物繊維 ${s.fiber.toFixed(1)}g ・ 食塩相当量 ${s.salt.toFixed(1)}g</div>
+      <div class="items"><a href="${link}" target="_blank" rel="noopener">参考レシピを見る（${linkLabel}）</a></div>
+      <details><summary>作り方を見る</summary><ol>${tpl.steps.map(st=>`<li>${st}</li>`).join("")}</ol></details>
+    </div>`;
+  });
+
+  const dayItems = [...chosenB.items, ...chosenL.items, ...chosenD.items];
+  html += `<div class="note">3食合計：約 ${Math.round(daySum.kcal)} kcal（目標 ${t.kcal} kcal） ／ たんぱく質 ${daySum.p.toFixed(1)}g（目標 ${t.protein}g） ／ 脂質 ${daySum.f.toFixed(1)}g（目標 ${t.fat}g） ／ 炭水化物 ${daySum.c.toFixed(1)}g（目標 ${t.carb}g） ／ 食物繊維 ${daySum.fiber.toFixed(1)}g（目標 ${t.fiber}g以上）</div>`;
+  html += `<div style="margin-top:12px;">${nutrientBarsHTML(daySum, t)}</div>`;
+  html += vegFruitHTML(dayItems);
+  html += buildNutrientGapHTML(daySum, t, "この献立で足りないビタミン・ミネラル");
+  html += `<div style="margin-top:14px;"><button class="btn secondary small" id="menuShuffleBtn">別の献立にする</button></div>`;
+  el.innerHTML = html;
+  document.getElementById("menuShuffleBtn").addEventListener("click", renderMenu);
+}
+
+/* =====================================================
+   PANTRY (在庫食材から作れる料理)
+   ===================================================== */
+function buildPantryGrid(){
+  const grid = document.getElementById("pantryGrid");
+  const byCat = {};
+  Object.entries(FOODS).forEach(([key,f])=>{
+    byCat[f.cat] = byCat[f.cat]||[];
+    byCat[f.cat].push([key,f]);
+  });
+  let html="";
+  CAT_ORDER.filter(c=>byCat[c]).forEach(cat=>{
+    html += `<div class="cat-header">${cat}</div><div class="pantry-items">`;
+    byCat[cat].forEach(([key,f])=>{
+      const checked = DATA.pantry[key] ? "checked":"";
+      const unitText = f.unit ? `<span style="color:var(--ink-soft);font-size:11px;">（${f.unit}）</span>` : "";
+      html += `<label class="pantry-item"><input type="checkbox" data-key="${key}" ${checked}> ${f.name}${unitText}</label>`;
+    });
+    html += `</div>`;
+  });
+  grid.innerHTML = html;
+  grid.querySelectorAll("input[type=checkbox]").forEach(cb=>{
+    cb.addEventListener("change",()=>{
+      if(cb.checked) DATA.pantry[cb.dataset.key]=true;
+      else delete DATA.pantry[cb.dataset.key];
+      persist();
+      renderPantryResult();
+    });
+  });
+}
+document.getElementById("pantryClear").addEventListener("click",()=>{
+  if(Object.keys(DATA.pantry).length===0){ showToast("選択されている食材はありません"); return; }
+  DATA.pantry = {};
+  persist();
+  buildPantryGrid();
+  renderPantryResult();
+  showToast("選択をクリアしました");
+});
+
+function renderPantryResult(){
+  const have = Object.keys(DATA.pantry);
+  const el = document.getElementById("pantryResult");
+  if(have.length===0){ el.innerHTML = `<div class="empty">上のリストから、今ある食材にチェックを入れてください。</div>`; return; }
+
+  const scored = RECIPES.map(r=>{
+    const missing = r.main.filter(k=>!DATA.pantry[k]);
+    return {r, missing};
+  }).sort((a,b)=>a.missing.length-b.missing.length);
+
+  // 完全一致（不足0）を最優先で表示し、それに加えて主な材料の半分以上が手元にあるレシピも
+  // 「あと少しで作れる」候補として表示する（手持ち食材と無関係なレシピは除外）。
+  const usable = scored.filter(s => {
+    if(s.missing.length===0) return true;
+    if(s.r.main.length<=1) return false;
+    const haveCount = s.r.main.length - s.missing.length;
+    if(haveCount<1) return false;
+    return haveCount >= Math.ceil(s.r.main.length/2);
+  });
+  if(usable.length===0){ el.innerHTML = `<div class="empty">条件に合うレシピが見つかりませんでした。食材をもう少し追加してみてください。</div>`; return; }
+
+  el.innerHTML = usable.map(({r,missing})=>{
+    const badge = missing.length===0
+      ? `<span class="badge full">今すぐ作れる</span>`
+      : `<span class="badge near">${missing.map(k=>FOODS[k].name).join("・")}があれば作れます</span>`;
+    const s = sumItems(r.items);
+    const ingText = r.items.map(([k,g])=>{
+      const f = FOODS[k];
+      return `${f.name} ${g}g${f.unit?`（目安：${f.unit}）`:""}`;
+    }).join("／");
+    const rLink = r.url || recipeLink(r.name);
+    const rLinkLabel = r.url ? (r.urlLabel||"外部サイト") : "レシピを検索";
+    const linkHtml = `<div class="ing"><a href="${rLink}" target="_blank" rel="noopener">参考レシピを見る（${rLinkLabel}）</a></div>`;
+    return `<div class="recipe-card">
+      <h3>${r.name}${badge}</h3>
+      <div class="meta">${r.tag} ・ 目安${r.time}</div>
+      <div class="ing">材料：${ingText}</div>
+      <ol>${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+      ${linkHtml}
+      <details><summary>栄養成分を見る（この分量の合計）</summary>${nutritionFactsHTML(s)}</details>
+    </div>`;
+  }).join("");
+}
+
+/* =====================================================
+   BODY (体重・体脂肪率の推移)
+   ===================================================== */
+document.getElementById("bd-date").valueAsDate = new Date();
+document.getElementById("bodyAddBtn").addEventListener("click",()=>{
+  const date = document.getElementById("bd-date").value;
+  const weight = Number(document.getElementById("bd-weight").value);
+  const fat = document.getElementById("bd-fat").value;
+  if(!date || !weight){ alert("日付と体重を入力してください。"); return; }
+  DATA.weightLog = DATA.weightLog.filter(e=>e.date!==date);
+  DATA.weightLog.push({date, weight, fat: fat===""?null:Number(fat)});
+  DATA.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  persist();
+  showToast("保存しました");
+  document.getElementById("bd-weight").value="";
+  document.getElementById("bd-fat").value="";
+  renderBody();
+});
+
+function drawLineChart(canvas, points, opts){
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio||1;
+  const w = canvas.clientWidth||300, h = canvas.clientHeight||180;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  if(points.length===0){
+    ctx.fillStyle="#5C655E"; ctx.font="12px sans-serif";
+    ctx.fillText("データがありません", 10, h/2);
+    return;
+  }
+  const pad = {l:36,r:14,t:14,b:22};
+  const vals = points.map(p=>p.v);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if(min===max){ min-=1; max+=1; }
+  const range = max-min;
+  const xStep = points.length>1 ? (w-pad.l-pad.r)/(points.length-1) : 0;
+  const toX = i => pad.l + i*xStep;
+  const toY = v => pad.t + (1-(v-min)/range)*(h-pad.t-pad.b);
+
+  ctx.strokeStyle="#D9D6C4"; ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){
+    const y = pad.t + i*(h-pad.t-pad.b)/3;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+  }
+  ctx.fillStyle="#5C655E"; ctx.font="10px sans-serif"; ctx.textAlign="right";
+  ctx.fillText(max.toFixed(1), pad.l-4, pad.t+4);
+  ctx.fillText(min.toFixed(1), pad.l-4, h-pad.b+2);
+
+  ctx.beginPath();
+  points.forEach((p,i)=>{
+    const x=toX(i), y=toY(p.v);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = opts.color||"#3C5170";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  points.forEach((p,i)=>{
+    const x=toX(i), y=toY(p.v);
+    ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle = opts.color||"#3C5170";
+    ctx.fill();
+  });
+
+  ctx.fillStyle="#5C655E"; ctx.font="9px sans-serif"; ctx.textAlign="center";
+  const step = Math.ceil(points.length/5);
+  points.forEach((p,i)=>{
+    if(i%step===0 || i===points.length-1){
+      ctx.fillText(p.label, toX(i), h-6);
+    }
+  });
+}
+
+function renderBody(){
+  const log = DATA.weightLog||[];
+  const wPoints = log.map(e=>({v:e.weight, label:e.date.slice(5)}));
+  const fPoints = log.filter(e=>e.fat!=null).map(e=>({v:e.fat, label:e.date.slice(5)}));
+  drawLineChart(document.getElementById("weightChart"), wPoints, {color:"#3C5170"});
+  drawLineChart(document.getElementById("fatChart"), fPoints, {color:"#A8433A"});
+
+  const listEl = document.getElementById("bodyLogList");
+  if(log.length===0){ listEl.innerHTML = `<div class="empty">まだ記録がありません</div>`; return; }
+  const rows = [...log].reverse().map(e=>`
+    <div class="log-entry">
+      <span>${e.date} ｜ ${e.weight}kg ${e.fat!=null?"／ 体脂肪率 "+e.fat+"%":""}</span>
+      <button class="del" data-date="${e.date}">削除</button>
+    </div>`).join("");
+  listEl.innerHTML = rows;
+  listEl.querySelectorAll(".del").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      DATA.weightLog = DATA.weightLog.filter(e=>e.date!==btn.dataset.date);
+      persist();
+      showToast("削除しました");
+      renderBody();
+    });
+  });
+}
+
+/* =====================================================
+   LOG (食事記録) — 食品名・料理名の両方から検索でき、日付ごとに保存される
+   ===================================================== */
+function todayKey(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+let currentLogDate = todayKey();
+const logDateInput = document.getElementById("log-date");
+logDateInput.value = currentLogDate;
+logDateInput.addEventListener("change", ()=>{
+  currentLogDate = logDateInput.value || todayKey();
+  renderLog();
+});
+
+// 検索用インデックス：FOODS + DISHES をまとめて1つのリストにする
+const SEARCH_INDEX = [];
+Object.entries(FOODS).forEach(([key,f])=> SEARCH_INDEX.push({type:"food", key, name:f.name, cat:f.cat, unit:f.unit}));
+Object.entries(DISHES).forEach(([key,d])=> SEARCH_INDEX.push({type:"dish", key, name:d.name, cat:"料理", unit:d.unit}));
+
+let selectedEntry = null; // {type,key,name}
+
+const searchInput = document.getElementById("log-search");
+const searchResults = document.getElementById("log-searchResults");
+const gramsInput = document.getElementById("log-grams");
+const gramsLabel = document.getElementById("log-gramsLabel");
+const addBtn = document.getElementById("log-add");
+const selectedNote = document.getElementById("log-selectedNote");
+
+function runSearch(q){
+  q = q.trim();
+  if(q.length===0){ searchResults.classList.remove("show"); searchResults.innerHTML=""; return; }
+  const hits = SEARCH_INDEX.filter(item=>item.name.includes(q)).slice(0,25);
+  if(hits.length===0){
+    searchResults.innerHTML = `<div style="color:var(--ink-soft);cursor:default;">見つかりませんでした。似た食品名で検索してみてください。</div>`;
+    searchResults.classList.add("show");
+    return;
+  }
+  searchResults.innerHTML = hits.map(item=>
+    `<div data-type="${item.type}" data-key="${item.key}"><span class="cat-tag">[${item.cat}]</span> ${item.name}</div>`
+  ).join("");
+  searchResults.classList.add("show");
+}
+function selectEntry(type, key){
+  const src = type==="food" ? FOODS[key] : DISHES[key];
+  if(!src) return;
+  selectedEntry = {type, key, name: src.name, unit: src.unit};
+  searchInput.value = src.name;
+  searchResults.classList.remove("show");
+  if(type==="dish"){
+    gramsLabel.textContent = "人前（倍率）";
+    gramsInput.value = 1;
+    gramsInput.step = "0.5";
+  } else {
+    gramsLabel.textContent = "量 (g)";
+    gramsInput.value = 100;
+    gramsInput.step = "1";
+  }
+  selectedNote.style.display = "block";
+  selectedNote.textContent = src.unit ? `目安：${src.unit}` : "";
+  selectedNote.style.color = "";
+}
+searchInput.addEventListener("input", ()=>{
+  runSearch(searchInput.value);
+  if(selectedEntry && searchInput.value !== selectedEntry.name){
+    selectedEntry = null;
+    selectedNote.style.display = "none";
+  }
+});
+searchInput.addEventListener("focus", ()=> { if(searchInput.value) runSearch(searchInput.value); });
+searchInput.addEventListener("keydown",(e)=>{
+  if(e.key==="Enter"){ e.preventDefault(); addBtn.click(); }
+});
+document.addEventListener("click",(e)=>{
+  if(!e.target.closest(".add-row .field")) searchResults.classList.remove("show");
+});
+searchResults.addEventListener("click",(e)=>{
+  const row = e.target.closest("div[data-key]");
+  if(!row) return;
+  selectEntry(row.dataset.type, row.dataset.key);
+});
+
+addBtn.addEventListener("click",()=>{
+  // ドロップダウンから選ばれていなくても、入力欄の文字列に完全一致する食品・料理があれば
+  // それを使う（「追加」を押しても反応しない、という状況を避けるためのフォールバック）。
+  if(!selectedEntry){
+    const q = searchInput.value.trim();
+    const exact = SEARCH_INDEX.find(item=>item.name===q);
+    if(exact){
+      selectEntry(exact.type, exact.key);
+    }
+  }
+  if(!selectedEntry){
+    selectedNote.style.display = "block";
+    selectedNote.style.color = "var(--akane)";
+    selectedNote.textContent = "候補の一覧から食品・料理名をタップして選んでから「追加」を押してください。見つからない場合は下の「自分で栄養素を入力する」もご利用いただけます。";
+    return;
+  }
+  const amount = Number(gramsInput.value)||0;
+  if(amount<=0) return;
+  const day = currentLogDate;
+  DATA.mealLog[day] = DATA.mealLog[day]||[];
+  DATA.mealLog[day].push({type:selectedEntry.type, key:selectedEntry.key, amount});
+  persist();
+  showToast("保存しました");
+  searchInput.value=""; selectedEntry=null; selectedNote.style.display="none";
+  renderLog();
+});
+
+// 見つからない食品を自分で入力する（食品表示基準の義務5項目：熱量・たんぱく質・脂質・炭水化物・食塩相当量）
+const customForm = document.getElementById("log-customForm");
+document.getElementById("log-customToggle").addEventListener("click",()=>{
+  const show = customForm.style.display==="none";
+  customForm.style.display = show ? "block" : "none";
+});
+document.getElementById("cf-add").addEventListener("click",()=>{
+  const name = document.getElementById("cf-name").value.trim();
+  const kcal = Number(document.getElementById("cf-kcal").value);
+  const p = Number(document.getElementById("cf-p").value)||0;
+  const f = Number(document.getElementById("cf-f").value)||0;
+  const c = Number(document.getElementById("cf-c").value)||0;
+  const salt = Number(document.getElementById("cf-salt").value)||0;
+  const fiber = Number(document.getElementById("cf-fiber").value)||0;
+  if(!name || !(kcal>=0) || Number.isNaN(kcal)){
+    showToast("食品名と熱量(kcal)は必須です");
+    return;
+  }
+  const day = currentLogDate;
+  DATA.mealLog[day] = DATA.mealLog[day]||[];
+  DATA.mealLog[day].push({type:"custom", name, kcal, p, f, c, salt, fiber});
+  persist();
+  showToast("保存しました");
+  ["cf-name","cf-kcal","cf-p","cf-f","cf-c","cf-salt","cf-fiber"].forEach(id=>document.getElementById(id).value="");
+  customForm.style.display = "none";
+  renderLog();
+});
+
+function entryLabel(e){
+  if(e.type==="custom"){
+    return `${e.name} ${Math.round(e.kcal)}kcal（自己入力）`;
+  }
+  if(e.type==="dish"){
+    const d = DISHES[e.key];
+    return `${d.name} ${e.amount}人前`;
+  }
+  const f = FOODS[e.key];
+  return `${f.name} ${e.amount}g`;
+}
+function entryItems(e){
+  if(e.type==="custom") return []; // カスタム食品はFOODSキーを持たないため、集計は別処理で行う
+  if(e.type==="dish"){
+    const d = DISHES[e.key];
+    return d.items.map(([k,g])=>[k, g*e.amount]);
+  }
+  return [[e.key, e.amount]];
+}
+
+function renderLog(){
+  const day = currentLogDate;
+  const entries = DATA.mealLog[day]||[];
+  const listEl = document.getElementById("logEntries");
+  if(entries.length===0){
+    listEl.innerHTML = `<div class="empty">まだ記録がありません</div>`;
+    listEl.className = "empty";
+  } else {
+    listEl.className = "";
+    listEl.innerHTML = entries.map((e,i)=>`
+      <div class="log-entry">
+        <span>${entryLabel(e)}</span>
+        <button class="del" data-i="${i}">削除</button>
+      </div>`).join("");
+    listEl.querySelectorAll(".del").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        entries.splice(Number(btn.dataset.i),1);
+        persist();
+        showToast("削除しました");
+        renderLog();
+      });
+    });
+  }
+  renderLogSummary(entries);
+}
+
+// 主要栄養素（カルシウムを含む）を棒グラフで表示する共通関数
+function nutrientBarsHTML(s, t){
+  const rows = Object.keys(NUTRI_LABEL).map(label=>[label, NUTRI_FIELD[label], t[label]]);
+  let html = "";
+  rows.forEach(([label,skey,target])=>{
+    const val = s[skey];
+    const pct = target>0 ? Math.min((val/target)*100,140) : 0;
+    let cls = "ok";
+    if(pct<80) cls="low";
+    else if(pct>115) cls="over";
+    html += `<div class="bar-row">
+      <div class="bar-label"><span>${NUTRI_LABEL[label]}</span><span>${val.toFixed(1)} / ${target} ${NUTRI_UNIT[label]}</span></div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    </div>`;
+  });
+  const saltPct = Math.min((s.salt/t.saltMax)*100,140);
+  html += `<div class="bar-row">
+      <div class="bar-label"><span>食塩相当量（上限目安まで）</span><span>${s.salt.toFixed(1)} / ${t.saltMax} g</span></div>
+      <div class="bar-track"><div class="bar-fill ${s.salt>t.saltMax?'limit-over':'limit-ok'}" style="width:${Math.min(saltPct,100)}%"></div></div>
+    </div>`;
+  return html;
+}
+
+function renderLogSummary(entries){
+  const el = document.getElementById("logSummary");
+  const t = currentTarget || DATA.profile;
+  if(!t){
+    el.innerHTML = `<div class="note">先に「プロフィール」タブで目標を計算すると、不足栄養と補い方も表示されます。</div>`;
+    return;
+  }
+  let items = [];
+  let customTotal = {kcal:0,p:0,f:0,c:0,fiber:0,ca:0,fe:0,va:0,b1:0,b2:0,vc:0,vd:0,salt:0};
+  entries.forEach(e=>{
+    if(e.type==="custom"){
+      customTotal.kcal+=e.kcal; customTotal.p+=e.p; customTotal.f+=e.f; customTotal.c+=e.c;
+      customTotal.salt+=e.salt; customTotal.fiber+=(e.fiber||0);
+    } else {
+      items = items.concat(entryItems(e));
+    }
+  });
+  const s = sumItems(items);
+  Object.keys(customTotal).forEach(k=>{ s[k]+=customTotal[k]; });
+
+  let barsHtml = `<h2 class="sec-title">摂取状況</h2><div class="note" style="margin-top:0;margin-bottom:14px;">合計 ${Math.round(s.kcal)} kcal（目標 ${t.kcal} kcal）</div>`;
+  barsHtml += nutrientBarsHTML(s, t);
+  if(entries.length>0){
+    barsHtml += vegFruitHTML(items);
+  }
+
+  let deficitHtml = buildNutrientGapHTML(s, t, "不足している栄養素と補い方");
+  if(!deficitHtml && entries.length>0){
+    deficitHtml = `<div class="divider"></div><div class="note">主要な栄養素は目標のバランス内です。よい調子です。</div>`;
+  }
+
+  el.innerHTML = barsHtml + deficitHtml;
+}
+
+/* =====================================================
+   EXPORT / IMPORT
+   ===================================================== */
+document.getElementById("exportBtn").addEventListener("click",()=>{
+  try{
+    const json = JSON.stringify(DATA,null,2);
+    const blob = new Blob([json], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nutrition-notebook-data.json";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    showToast("ダウンロードを開始しました");
+  }catch(err){
+    // ダウンロード属性が使えない環境向けのフォールバック：新しいタブにJSONを開く
+    try{
+      const w = window.open("", "_blank");
+      w.document.write("<pre>"+JSON.stringify(DATA,null,2).replace(/</g,"&lt;")+"</pre>");
+      showToast("新しいタブにデータを表示しました");
+    }catch(err2){
+      alert("書き出しに失敗しました。ブラウザのポップアップ設定をご確認ください。");
+    }
+  }
+});
+document.getElementById("importBtn").addEventListener("click",()=>{
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change",(e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const imported = JSON.parse(reader.result);
+      DATA = Object.assign({profile:null, weightLog:[], mealLog:{}, pantry:{}}, imported);
+      persist();
+      if(DATA.profile) currentTarget = DATA.profile;
+      initFromProfile();
+      buildPantryGrid();
+      renderProfileResult();
+      renderMenu();
+      renderPantryResult();
+      renderBody();
+      renderLog();
+      showToast("読み込みました");
+    }catch(err){
+      alert("読み込みに失敗しました。ファイルを確認してください。");
+    }
+  };
+  reader.readAsText(file);
+});
+
+/* =====================================================
+   AI連携（ユーザー自身のAPIキーでその場に生成する）
+   このファイルを単体のHTMLとしてSafari等で開いている場合、
+   Claude.ai内蔵のAPI連携機能（キー不要の特別なルート）は使えないため、
+   ユーザー自身のAPIキーでブラウザから直接AI（Gemini／Anthropic）を呼び出す。
+   Geminiキーが設定されていればそちらを優先する（無料枠があるため）。
+   ===================================================== */
+function getGeminiKey(){ return (DATA.geminiKey||"").trim(); }
+function getApiKey(){ return (DATA.apiKey||"").trim(); }
+
+async function callGeminiAI(userText, systemContext){
+  const key = getGeminiKey();
+  if(!key) throw new Error("Gemini APIキーが設定されていません");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: systemContext + "\n\n" + userText }] }]
+    })
+  });
+  if(!res.ok){
+    const errText = await res.text().catch(()=> "");
+    throw new Error(`Gemini APIエラー（${res.status}）: ${errText.slice(0,200)}`);
+  }
+  const data = await res.json();
+  const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+  return (parts||[]).map(p=>p.text||"").join("\n").trim();
+}
+
+async function callClaudeAI(userText, systemContext){
+  const key = getApiKey();
+  if(!key) throw new Error("APIキーが設定されていません");
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: systemContext,
+      messages: [{ role: "user", content: userText }]
+    })
+  });
+  if(!res.ok){
+    const errText = await res.text().catch(()=> "");
+    throw new Error(`APIエラー（${res.status}）: ${errText.slice(0,200)}`);
+  }
+  const data = await res.json();
+  return (data.content||[]).map(b=>b.text||"").join("\n").trim();
+}
+
+// Geminiキー（無料枠）があれば優先、なければAnthropicキーを使う
+async function callAI(userText, systemContext){
+  if(getGeminiKey()) return callGeminiAI(userText, systemContext);
+  if(getApiKey()) return callClaudeAI(userText, systemContext);
+  throw new Error("APIキーが設定されていません。プロフィールタブでGemini（無料）またはAnthropicのAPIキーを設定してください。");
+}
+
+function updateApikeyUI(){
+  const hasGemini = !!getGeminiKey();
+  const hasClaude = !!getApiKey();
+  const has = hasGemini || hasClaude;
+  const status = document.getElementById("apikeyStatus");
+  if(hasGemini) status.textContent = "Gemini（無料枠）のAPIキーが保存されています。";
+  else if(hasClaude) status.textContent = "Anthropic（Claude）のAPIキーが保存されています。";
+  else status.textContent = "APIキーは未設定です。下記にキー（Geminiは無料）を設定すると、AI機能が使えるようになります。";
+  document.getElementById("menuAiSection").style.display = has ? "block" : "none";
+  document.getElementById("menuAiPrompt2").style.display = has ? "none" : "block";
+  document.getElementById("logAiSection").style.display = has ? "block" : "none";
+  document.getElementById("logAiPrompt2").style.display = has ? "none" : "block";
+}
+document.getElementById("apikeySaveBtn").addEventListener("click",()=>{
+  const g = document.getElementById("pf-geminikey").value.trim();
+  const a = document.getElementById("pf-apikey").value.trim();
+  if(!g && !a){ showToast("いずれかのキーを入力してください"); return; }
+  if(g) DATA.geminiKey = g;
+  if(a) DATA.apiKey = a;
+  persist();
+  document.getElementById("pf-geminikey").value = "";
+  document.getElementById("pf-apikey").value = "";
+  updateApikeyUI();
+  showToast("APIキーを保存しました");
+});
+document.getElementById("apikeyClearBtn").addEventListener("click",()=>{
+  delete DATA.apiKey;
+  delete DATA.geminiKey;
+  persist();
+  updateApikeyUI();
+  showToast("APIキーを削除しました");
+});
+
+document.getElementById("menuAiBtn").addEventListener("click", async ()=>{
+  const btn = document.getElementById("menuAiBtn");
+  const out = document.getElementById("menuAiResult");
+  const t = currentTarget || DATA.profile;
+  const extra = document.getElementById("menuAiPrompt").value.trim();
+  const pantryNames = Object.keys(DATA.pantry).map(k=>FOODS[k]?FOODS[k].name:k).join("、") || "（未登録）";
+  const sys = "あなたは日本語で答える管理栄養士兼料理人です。実在する調理法にもとづいた、具体的で作りやすい家庭料理のレシピと簡潔な栄養アドバイスを提案してください。誇張や不正確な医療情報は避けてください。";
+  const userText = `次の条件で、今日の献立（朝食・昼食・夕食）を提案してください。
+・目標エネルギー: ${t?t.kcal:"不明"} kcal、たんぱく質 ${t?t.protein:"?"} g、脂質 ${t?t.fat:"?"} g、炭水化物 ${t?t.carb:"?"} g
+・食塩相当量は ${t?t.saltMax:"7.5"} g未満を目安にしてください
+・手元にある食材（あれば優先的に使う）: ${pantryNames}
+・追加の要望: ${extra || "特になし"}
+各食について、料理名・主な材料と分量・簡単な作り方（3〜4手順）を、日本語で簡潔にまとめてください。`;
+  btn.disabled = true; btn.textContent = "AIが考え中…";
+  out.style.display = "block"; out.textContent = "生成中です…";
+  try{
+    const text = await callAI(userText, sys);
+    out.textContent = text || "応答が空でした。もう一度お試しください。";
+  }catch(err){
+    out.textContent = "エラーが発生しました：" + err.message + "\n（APIキーが正しいか、Anthropic Consoleでの利用枠が有効かご確認ください）";
+  }finally{
+    btn.disabled = false; btn.textContent = "AIに献立を提案してもらう";
+  }
+});
+
+document.getElementById("logAiBtn").addEventListener("click", async ()=>{
+  const btn = document.getElementById("logAiBtn");
+  const out = document.getElementById("logAiResult");
+  const t = currentTarget || DATA.profile;
+  const entries = DATA.mealLog[currentLogDate]||[];
+  const foodList = entries.map(entryLabel).join("、") || "（まだ記録なし）";
+  let items = [];
+  entries.forEach(e=>{ items = items.concat(entryItems(e)); });
+  const s = sumItems(items);
+  const sys = "あなたは日本語で答える管理栄養士です。断定的な医療診断はせず、食生活の具体的な改善案とレシピ案を、根拠のある内容で簡潔に提案してください。";
+  const userText = `今日${currentLogDate}に食べたもの: ${foodList}
+現時点の摂取量: エネルギー ${Math.round(s.kcal)} kcal、たんぱく質 ${s.p.toFixed(1)} g、脂質 ${s.f.toFixed(1)} g、炭水化物 ${s.c.toFixed(1)} g、食物繊維 ${s.fiber.toFixed(1)} g、食塩相当量 ${s.salt.toFixed(1)} g
+1日の目標: エネルギー ${t?t.kcal:"?"} kcal、たんぱく質 ${t?t.protein:"?"} g、食塩相当量 ${t?t.saltMax:"7.5"} g未満
+この内容を踏まえて、残りの食事で何を食べるとよいか、具体的な料理名と簡単な理由を日本語で簡潔に提案してください。`;
+  btn.disabled = true; btn.textContent = "AIが考え中…";
+  out.style.display = "block"; out.textContent = "生成中です…";
+  try{
+    const text = await callAI(userText, sys);
+    out.textContent = text || "応答が空でした。もう一度お試しください。";
+  }catch(err){
+    out.textContent = "エラーが発生しました：" + err.message + "\n（APIキーが正しいか、Anthropic Consoleでの利用枠が有効かご確認ください）";
+  }finally{
+    btn.disabled = false; btn.textContent = "AIにアドバイスをもらう";
+  }
+});
+
+/* =====================================================
+   INIT
+   ===================================================== */
+function initFromProfile(){
+  const p = DATA.profile;
+  if(!p) return;
+  document.getElementById("pf-gender").value = p.gender;
+  document.getElementById("pf-age").value = p.age;
+  document.getElementById("pf-height").value = p.height;
+  document.getElementById("pf-weight").value = p.weight;
+  document.getElementById("pf-activity").value = p.activity;
+  document.getElementById("pf-goal").value = p.goal;
+  currentTarget = p;
+}
+initFromProfile();
+buildPantryGrid();
+renderProfileResult();
+updateApikeyUI();
+</script>
+</body>
+</html>
